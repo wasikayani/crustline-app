@@ -1,0 +1,18 @@
+# Files Expo does NOT need to upload for building the app
+node_modules/
+.expo/
+dist/
+web-build/
+/ios
+/android
+.env
+.vscode/
+
+# not part of the mobile app
+server/
+A1/
+A2/
+screenshots/
+notes/
+__tests__/
+README.md
