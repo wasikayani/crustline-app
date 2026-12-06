@@ -12,7 +12,6 @@ import { useState } from 'react';
 import {
   View,
   Text,
-  Image,
   FlatList,
   TextInput,
   TouchableOpacity,
@@ -21,6 +20,7 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
+import SmartImage from '../components/SmartImage';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../context/CartContext';
@@ -106,7 +106,7 @@ export default function CartScreen({ navigation }) {
   const renderItem = ({ item }) => (
     <View style={styles.card}>
       <View style={styles.cardTop}>
-        <Image source={{ uri: item.image }} style={styles.image} />
+        <SmartImage uri={item.image} width={78} style={styles.image} />
         <View style={{ flex: 1 }}>
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1}>

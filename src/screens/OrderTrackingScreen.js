@@ -18,7 +18,8 @@
 //    and repeated requests (WebSockets / push would be "real time").
 
 import { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, Alert, Animated, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Animated, StyleSheet } from 'react-native';
+import SmartImage from '../components/SmartImage';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useOrders } from '../context/OrdersContext';
@@ -217,7 +218,7 @@ export default function OrderTrackingScreen({ route, navigation }) {
 
           {order.items.map((item) => (
             <View key={item.id} style={styles.itemRow}>
-              {item.image ? <Image source={{ uri: item.image }} style={styles.thumb} /> : null}
+              {item.image ? <SmartImage uri={item.image} width={40} style={styles.thumb} /> : null}
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName} numberOfLines={1}>
                   {item.quantity} × {item.name}

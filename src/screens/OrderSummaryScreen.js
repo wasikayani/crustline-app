@@ -23,13 +23,13 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
   TextInput,
 } from 'react-native';
+import SmartImage from '../components/SmartImage';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import SuccessModal, { SUCCESS_DURATION } from '../components/SuccessModal';
@@ -182,7 +182,7 @@ export default function OrderSummaryScreen({ navigation }) {
         <View style={styles.card}>
           {items.map((item, index) => (
             <View key={item.id} style={[styles.itemRow, index > 0 && styles.itemBorder]}>
-              <Image source={{ uri: item.image }} style={styles.thumb} />
+              <SmartImage uri={item.image} width={46} style={styles.thumb} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName} numberOfLines={1}>
                   {item.quantity} × {item.name}

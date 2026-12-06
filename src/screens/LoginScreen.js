@@ -63,7 +63,7 @@ import { radius, spacing } from '../theme/colors';
 const LOGO_FORK = require('../../assets/brand/logo-fork.png');
 const LOGO_LEAF = require('../../assets/brand/logo-leaf.png');
 
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=80';
+const HERO_IMAGE = 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1080&h=1080&q=70&auto=format&fit=crop'; // A3: pizza hero, phone-sized
 
 const EMPTY_FORM = {
   fullName: '',

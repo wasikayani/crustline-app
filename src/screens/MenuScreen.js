@@ -46,6 +46,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import MenuSkeleton from '../components/MenuSkeleton';
 import MenuItemCard, { ENABLE_MEMO } from '../components/MenuItemCard';
+import { prefetchImages } from '../components/SmartImage';
 import useDebounce from '../hooks/useDebounce';
 import { categories } from '../data/categories';
 import useApi from '../hooks/useApi';
@@ -76,6 +77,10 @@ export default function MenuScreen({ navigation }) {
   // A2 Q6: GET /api/menu through the custom hook (replaces menuItems/isLoading/error state)
   const { data, loading: isLoading, error, refetch } = useApi('/api/menu');
   const menuItems = useMemo(() => data ?? [], [data]); // [] until the first answer arrives
+  // A3: download all dish photos in the background so scrolling never waits
+  useEffect(() => {
+    prefetchImages(menuItems.map((i) => i.image), 104);
+  }, [menuItems]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortOrder, setSortOrder] = useState('recommended'); // Q8
   const [favoriteIds, setFavoriteIds] = useState([]); // Q8: ids of favourite dishes

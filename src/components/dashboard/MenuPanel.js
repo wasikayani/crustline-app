@@ -15,13 +15,13 @@ import {
   View,
   Text,
   ActivityIndicator,
-  Image,
   TextInput,
   TouchableOpacity,
   Switch,
   Alert,
   StyleSheet,
 } from 'react-native';
+import SmartImage from '../SmartImage';
 import { Ionicons } from '@expo/vector-icons';
 import { request } from '../../api/client';
 import { useTheme } from '../../context/ThemeContext';
@@ -131,7 +131,7 @@ export default function MenuPanel({ menu, loading, error, onChanged }) {
         const isBusy = busyId === item.id;
         return (
           <View key={item.id} style={[styles.card, styles.row, !item.isAvailable && styles.off]}>
-            <Image source={{ uri: item.image }} style={styles.thumb} />
+            <SmartImage uri={item.image} width={56} style={styles.thumb} />
             <View style={{ flex: 1 }}>
               <Text style={styles.name} numberOfLines={1}>
                 {item.name}

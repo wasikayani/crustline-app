@@ -10,7 +10,8 @@
 // Proof: the console.log below prints once per card render (see the Expo terminal).
 
 import { memo } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import SmartImage from './SmartImage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { radius, spacing } from '../theme/colors';
@@ -38,9 +39,11 @@ function MenuItemCard({ item, quantity, isFavorite, onAdd, onToggleFavorite }) {
           color={colors.textMuted}
           style={styles.imageFallback}
         />
-        <Image
-          source={{ uri: item.image }}
+        <SmartImage
+          uri={item.image}
+          width={104}
           style={[styles.image, disabled && styles.imageDisabled]}
+          accessibilityLabel={item.name}
         />
         {item.isSpecial && (
           <View style={styles.specialBadge}>
