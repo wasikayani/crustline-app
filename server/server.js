@@ -69,7 +69,15 @@ function getLocalIp() {
 
 // Connect to the database first, then start listening for requests.
 // '0.0.0.0' = accept requests from other devices on the same Wi-Fi, not only this laptop
-connectDB().then(() => {
+// A3: a brand-new online database (MongoDB Atlas) gets the demo data on first start
+const { seedIfEmpty } = require('./seedData');
+
+connectDB().then(async () => {
+  try {
+    await seedIfEmpty();
+  } catch (err) {
+    console.error('Demo data was not loaded:', err.message);
+  }
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
     console.log(`From your phone open: http://${getLocalIp()}:${PORT}/api/health`);

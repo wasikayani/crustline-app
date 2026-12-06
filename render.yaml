@@ -1,0 +1,16 @@
+# Render Blueprint - deploys the Crustline API (server/ folder) as a free web service.
+# Render: New + -> Blueprint -> pick this repo. You will be asked for MONGO_URI (MongoDB Atlas).
+services:
+  - type: web
+    name: crustline-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false # you paste your MongoDB Atlas connection string in Render
+      - key: JWT_SECRET
+        generateValue: true # Render makes a long random secret

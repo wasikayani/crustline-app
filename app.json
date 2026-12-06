@@ -40,6 +40,9 @@
         }
       ],
       "expo-image"
-    ]
+    ],
+    "extra": {
+      "apiUrl": ""
+    }
   }
 }
