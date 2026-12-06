@@ -42,7 +42,10 @@
       "expo-image"
     ],
     "extra": {
-      "apiUrl": "https://crustline-api.onrender.com"
+      "apiUrl": "https://crustline-api.onrender.com",
+      "eas": {
+        "projectId": "8773fa65-46dc-4476-85c0-9e3e780da1e8"
+      }
     }
   }
 }

@@ -123,7 +123,7 @@ First time: answer **Yes** to create the project and to generate a keystore. Aft
 ## A3 deliverables
 | Item | Link |
 |---|---|
-| Expo / APK link | *(added after build)* |
+| Android APK | [Download](https://expo.dev/accounts/wasikayani/projects/crustline-app/builds/3801901c-ae3b-4910-85f5-1bb90a1afa0e) |
 | Demo video | *(added after recording)* |
 | Report (PDF) | *(submitted on LMS)* |
 
