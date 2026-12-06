@@ -137,3 +137,31 @@ function renderChrome(active) {
 // Status steps used by tracking and account pages
 const STEPS = ['Pending', 'Preparing', 'Ready', 'Served'];
 const timeOf = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
+
+// Gentle reveal for static sections as they scroll into view
+(function reveal() {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js');
+  const ready = () => {
+    const groups = document.querySelectorAll('.hero-copy, .hero-media, .grid > .card, .section-head, .club, #app > div, .shots figure, .reviews figure, .visit > div, .app-perks li');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    groups.forEach((el) => {
+      const sibs = el.parentElement ? [...el.parentElement.children] : [];
+      el.style.setProperty('--d', Math.min(sibs.indexOf(el), 4) * 0.08 + 's');
+      el.classList.add('reveal'); io.observe(el);
+    });
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ready) : ready();
+})();
+
+// Smooth scroll for in-page links, including links that arrive from another page
+(function smoothLinks() {
+  const go = (hash) => { const t = hash && document.querySelector(hash); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return !!t; };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname === location.pathname && url.hash && go(url.hash)) { e.preventDefault(); history.pushState(null, '', url.hash); }
+  });
+  if (location.hash) { history.scrollRestoration = 'manual'; window.addEventListener('load', () => { scrollTo(0, 0); setTimeout(() => go(location.hash), 150); }); }
+})();

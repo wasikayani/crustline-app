@@ -86,7 +86,7 @@ document.addEventListener('click', (e) => {
   const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), c = e.target.closest('[data-cat]');
   if (inc) { const m = MENU.find((x) => x._id === inc.dataset.inc); Cart.qty(m._id) ? Cart.change(m._id, 1) : Cart.add(m); }
   if (dec) Cart.change(dec.dataset.dec, -1);
-  if (c) { cat = c.dataset.cat; render(); }
+  if (c) { cat = c.dataset.cat; render(); $('#menu').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 document.addEventListener('cart', () => { render(); renderCart(); });
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
