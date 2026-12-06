@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track your order | Crustline</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B91C1C">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap" style="max-width:1040px;padding-top:48px;padding-bottom:80px">
+  <div id="page" aria-live="polite"><p class="loading">Loading your order…</p></div>
+</main>
+
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome('track');
+const id = new URLSearchParams(location.search).get('id');
+const HEAD = {
+  Pending: ['Order received', 'Waiting for the kitchen to start.'],
+  Preparing: ['Your pizza is in the oven', 'Our kitchen is making your order now.'],
+  Ready: ['Ready!', ''],
+  Served: ['Enjoy your meal', 'Thanks for ordering direct. Your points have been added.'],
+  Cancelled: ['Order cancelled', 'This order was cancelled.'],
+};
+let timer;
+
+function readyText(o) {
+  if (o.type === 'Delivery') return 'Our driver is bringing it to you now.';
+  if (o.type === 'Dine-in') return 'A server is bringing it to your table.';
+  return 'Collect it at the counter.';
+}
+
+function render(o) {
+  const at = (s) => (o.history.find((h) => h.status === s) || {}).at;
+  const idx = STEPS.indexOf(o.status);
+  const [title, subRaw] = HEAD[o.status] || [o.status, ''];
+  const sub = o.status === 'Ready' ? readyText(o) : subRaw;
+  const where = o.type === 'Delivery' ? `Delivery · ${o.pickupTime || 'ASAP'}` : o.type === 'Dine-in' ? `Dine-in · Table ${o.table?.number ?? ''}` : `Pickup · ${o.pickupTime || ''}`;
+  const labels = { Pending: 'Order received', Preparing: 'Preparing', Ready: o.type === 'Delivery' ? 'Out for delivery' : 'Ready', Served: o.type === 'Delivery' ? 'Delivered' : 'Served' };
+  $('#page').innerHTML = `
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <section class="panel" style="flex:999 1 520px;min-width:0;padding:32px">
+      <p class="muted" style="margin:0;font-weight:600;font-size:14px">Order ${esc(o.orderNumber)} · ${esc(where)}</p>
+      <h1 style="font-size:clamp(32px,4vw,42px);margin-top:8px">${esc(title)}</h1>
+      <p class="muted" style="font-size:18px;margin:10px 0 0">${esc(sub)}</p>
+      ${o.status === 'Cancelled' ? '' : `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${((idx + 1) / 4) * 100}" aria-label="Order progress"><div style="width:${((idx + 1) / 4) * 100}%"></div></div>
+      <ol class="timeline">${STEPS.map((s, i) => `<li class="${i < idx || o.status === 'Served' ? 'done' : i === idx ? 'now' : ''}">
+        <div class="rail"><span class="dot">${i < idx || o.status === 'Served' ? '✓' : i === idx ? '•' : ''}</span><span class="stem"></span></div>
+        <div class="txt"><strong>${labels[s]}</strong><span>${at(s) ? timeOf(at(s)) : 'Waiting'}</span></div></li>`).join('')}</ol>`}
+      ${o.status === 'Pending' ? '<button class="btn btn-outline" id="cancel">Cancel order</button>' : ''}
+      <p class="muted" style="font-size:13px;margin:18px 0 0">Updates by itself every 10 seconds.</p>
+    </section>
+    <aside style="flex:1 1 300px;min-width:0;display:grid;gap:18px">
+      ${o.deliveryAddress ? `<div class="panel"><h2 style="font-size:20px">Delivering to</h2><p style="margin:10px 0 0">${esc(o.user?.name || '')}<br>${esc(o.deliveryAddress)}</p></div>` : ''}
+      <div class="panel"><h2 style="font-size:20px">Order summary</h2>
+        <ul class="line-items" style="margin-top:12px">${o.items.map((i) => `<li><span>${i.quantity}× ${esc(i.name)}</span><span>${money(i.price * i.quantity)}</span></li>`).join('')}</ul>
+        <dl class="totals">
+          ${o.discount ? `<div><dt>Discount</dt><dd>−${money(o.discount)}</dd></div>` : ''}
+          <div><dt>Sales tax</dt><dd>${money(o.salesTax)}</dd></div>
+          <div class="grand"><dt>Total</dt><dd>${money(o.total)}</dd></div>
+        </dl></div>
+      ${o.status !== 'Cancelled' ? `<div class="club" style="padding:24px;border-radius:22px;gap:0;display:block"><strong>+${Math.floor(o.total)} Crust Club points</strong><div style="font-size:14px;color:#F5E6D3;margin-top:4px">${o.status === 'Served' ? 'Added to your account.' : 'Added when your order is served.'}</div></div>` : ''}
+      <a class="btn btn-outline" href="tel:+13305550148">Need help? Call ${SHOP.phone}</a>
+    </aside>
+  </div>`;
+  const c = $('#cancel');
+  if (c) c.onclick = async () => {
+    if (!confirm('Cancel this order? The kitchen will stop preparing it.')) return;
+    try { await api(`/api/orders/${o._id}/cancel`, { method: 'PATCH', auth: true }); toast('Order cancelled'); load(); } catch (err) { toast(err.message, 4000); }
+  };
+}
+
+async function load() {
+  if (!Auth.token()) { $('#page').innerHTML = '<div class="panel empty"><h2>Sign in to see your order</h2><a class="btn btn-primary" href="account.html">Sign in</a></div>'; return; }
+  try {
+    const orders = await api('/api/orders/my', { auth: true });
+    const o = id ? orders.find((x) => x._id === id) : orders.find((x) => !['Served', 'Cancelled'].includes(x.status)) || orders[0];
+    if (!o) { $('#page').innerHTML = '<div class="panel empty"><h2>No orders yet</h2><a class="btn btn-primary" href="menu.html">Order now</a></div>'; return; }
+    render(o);
+    clearTimeout(timer);
+    if (!['Served', 'Cancelled'].includes(o.status)) timer = setTimeout(load, 10000);
+  } catch (err) { $('#page').innerHTML = `<p class="alert alert-error">${esc(err.message)}</p>`; }
+}
+load();
+</script>
+</body>
+</html>

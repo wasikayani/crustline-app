@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu | Crustline pizza, wings and sides</title>
+<meta name="description" content="Pizzas, wings, sides, desserts and drinks from Crustline in Akron. Order for pickup, delivery or dine-in.">
+<meta name="theme-color" content="#B91C1C">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://crustline-api.onrender.com">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section style="padding-top:44px">
+    <h1 style="font-size:clamp(38px,5vw,52px)">Our menu</h1>
+    <p class="muted" style="font-size:18px;margin:12px 0 0">Made to order. Pickup in about 20 minutes, or delivered by our own drivers.</p>
+    <div class="toolbar">
+      <label for="q" class="sr-only">Search the menu</label>
+      <input id="q" class="search" type="search" placeholder="Search pizzas, wings, sides" autocomplete="off">
+      <div class="pills" id="cats" role="group" aria-label="Categories"></div>
+    </div>
+  </section>
+
+  <div class="menu-layout">
+    <div class="menu-main" id="menu" aria-live="polite">
+      <div class="item-grid" style="margin-top:36px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+    <aside class="side" aria-label="Your order" style="margin-top:36px">
+      <div class="panel">
+        <h2>Your order</h2>
+        <div id="mini-cart"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome('menu');
+const ORDER = ['Pizzas', 'Sides', 'Wings', 'Desserts', 'Drinks'];
+let MENU = [], cat = 'All', query = '';
+
+function itemHtml(m) {
+  const q = Cart.qty(m._id);
+  const action = !m.isAvailable ? '<span class="tag tag-sold">Sold out today</span>'
+    : q ? `<div class="qty"><button aria-label="Remove one ${esc(m.name)}" data-dec="${m._id}">−</button><span aria-live="polite">${q}</span><button aria-label="Add one ${esc(m.name)}" data-inc="${m._id}">+</button></div>`
+    : `<button class="btn btn-primary btn-add" data-inc="${m._id}" aria-label="Add ${esc(m.name)}">Add</button>`;
+  return `<article class="item${m.isAvailable ? '' : ' sold-out'}">
+    <img src="${esc(sized(m.image, 120, 120))}" alt="${esc(m.name)}" loading="lazy" width="120" height="120">
+    <div class="info">
+      ${m.isSpecial ? '<span class="tag tag-special" style="align-self:flex-start;margin-bottom:4px">Daily special</span>' : ''}
+      <h3>${esc(m.name)}</h3>
+      <p>${esc(m.description)}</p>
+      <div class="price-row" style="margin-top:8px"><span class="price" style="font-size:17px">${money(m.price)}</span>${action}</div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const words = query.toLowerCase();
+  const cats = [...new Set([...ORDER, ...MENU.map((m) => m.category)])].filter((c) => MENU.some((m) => m.category === c));
+  $('#cats').innerHTML = ['All', ...cats].map((c) => `<button class="pill" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const shown = cats.filter((c) => cat === 'All' || c === cat).map((c) => {
+    const items = MENU.filter((m) => m.category === c && (!words || (m.name + ' ' + m.description).toLowerCase().includes(words)));
+    return items.length ? `<h2 class="cat-title" id="${esc(c.toLowerCase())}">${esc(c)}</h2><div class="item-grid">${items.map(itemHtml).join('')}</div>` : '';
+  }).join('');
+  $('#menu').innerHTML = shown || `<p class="empty">Nothing matches "${esc(query)}". Try another word.</p>`;
+}
+
+function renderCart() {
+  const items = Cart.all();
+  if (!items.length) { $('#mini-cart').innerHTML = '<p class="empty">Your cart is empty. Add something tasty.</p>'; return; }
+  const b = bill(Cart.subtotal());
+  $('#mini-cart').innerHTML = `
+    <ul class="line-items">${items.map((i) => `<li><span><strong>${i.qty}×</strong> ${esc(i.name)}</span><span>${money(i.price * i.qty)}</span></li>`).join('')}</ul>
+    <dl class="totals"><div class="grand"><dt>Subtotal</dt><dd>${money(b.subtotal)}</dd></div></dl>
+    <p class="points-note">You'll earn <strong>${b.points} Crust Club points</strong> on this order.</p>
+    <a class="btn btn-primary btn-block" href="checkout.html" style="margin-top:18px">Go to checkout</a>`;
+}
+
+document.addEventListener('click', (e) => {
+  const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), c = e.target.closest('[data-cat]');
+  if (inc) { const m = MENU.find((x) => x._id === inc.dataset.inc); Cart.qty(m._id) ? Cart.change(m._id, 1) : Cart.add(m); }
+  if (dec) Cart.change(dec.dataset.dec, -1);
+  if (c) { cat = c.dataset.cat; render(); }
+});
+document.addEventListener('cart', () => { render(); renderCart(); });
+$('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
+
+renderCart();
+api('/api/menu').then((menu) => { MENU = menu; render(); })
+  .catch((err) => { $('#menu').innerHTML = `<p class="alert alert-error" style="margin-top:36px">${esc(err.message)}</p>`; });
+</script>
+</body>
+</html>
