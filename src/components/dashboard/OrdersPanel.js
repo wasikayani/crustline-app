@@ -100,7 +100,7 @@ export default function OrdersPanel() {
 
               <View style={styles.typeRow}>
                 <Ionicons
-                  name={order.type === ORDER_TYPES.DINE_IN ? 'restaurant-outline' : 'bag-handle-outline'}
+                  name={order.type === ORDER_TYPES.DINE_IN ? 'restaurant-outline' : order.type === ORDER_TYPES.DELIVERY ? 'bicycle-outline' : 'bag-handle-outline'}
                   size={15}
                   color={colors.primaryText}
                 />
@@ -111,6 +111,13 @@ export default function OrdersPanel() {
                 </Text>
                 <Text style={styles.total}>{formatPrice(order.total)}</Text>
               </View>
+
+              {order.deliveryAddress ? (
+                <View style={styles.addressRow}>
+                  <Ionicons name="location-outline" size={15} color={colors.primaryText} />
+                  <Text style={styles.addressText} selectable>{order.deliveryAddress}</Text>
+                </View>
+              ) : null}
 
               {order.items.map((i) => (
                 <Text key={i.id} style={styles.item}>
@@ -216,6 +223,8 @@ const createStyles = (colors) =>
       borderTopColor: colors.divider,
     },
     typeText: { flex: 1, fontSize: 13.5, fontWeight: '700', color: colors.text },
+    addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 6, marginBottom: 4 },
+    addressText: { flex: 1, fontSize: 13.5, lineHeight: 19, color: colors.text },
     total: { fontSize: 15, fontWeight: '800', color: colors.primaryText },
     item: { fontSize: 13.5, color: colors.text, marginTop: 2 },
     note: { fontStyle: 'italic', color: colors.textMuted },

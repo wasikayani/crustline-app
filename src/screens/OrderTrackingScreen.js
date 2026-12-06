@@ -212,6 +212,9 @@ export default function OrderTrackingScreen({ route, navigation }) {
                   ? `Dine-in · Table ${order.tableNumber}`
                   : `${order.type === ORDER_TYPES.DELIVERY ? 'Delivery' : 'Pickup'} · ${order.pickupTime}`}
               </Text>
+              {order.deliveryAddress ? (
+                <Text style={styles.orderMeta}>To: {order.deliveryAddress}</Text>
+              ) : null}
             </View>
             <OrderStatusBadge status={status} />
           </View>
