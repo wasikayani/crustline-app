@@ -5,6 +5,7 @@ services:
     name: crustline-api
     runtime: node
     plan: free
+    region: virginia
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
