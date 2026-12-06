@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account and Crust Club | Crustline</title>
+<meta name="description" content="Sign in to Crustline to see your Crust Club points, track orders and reorder your favourites.">
+<meta name="theme-color" content="#B91C1C">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://crustline-api.onrender.com">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap" style="padding-top:44px;padding-bottom:80px">
+  <div id="page"></div>
+</main>
+
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome('account');
+let tab = 'login', error = '';
+
+function signedOut() {
+  const login = tab === 'login';
+  $('#page').innerHTML = `
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:center">
+    <div style="flex:1 1 380px;min-width:0">
+      <p class="eyebrow">Crust Club</p>
+      <h1 style="font-size:clamp(36px,5vw,52px);line-height:1.05">Earn a free pizza just by ordering direct.</h1>
+      <ol class="steps" style="color:var(--ink)"><li><b>1</b>Create a free account</li><li><b>2</b>Earn 1 point for every $1</li><li><b>3</b>100 points = a free large pizza</li></ol>
+    </div>
+    <div class="panel" style="flex:1 1 380px;min-width:0;max-width:480px">
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="${login}" data-tab="login">Sign in</button><button role="tab" aria-selected="${!login}" data-tab="signup">Create account</button></div>
+      <form id="auth" class="form-grid" style="gap:14px">
+        ${login ? '' : '<div><label class="lbl" for="name">Full name</label><input class="field" id="name" required autocomplete="name"></div>'}
+        <div><label class="lbl" for="email">Email</label><input class="field" id="email" type="email" required autocomplete="email"></div>
+        <div><label class="lbl" for="pass">Password</label><input class="field" id="pass" type="password" required minlength="6" autocomplete="${login ? 'current-password' : 'new-password'}"></div>
+        ${error ? `<p class="alert alert-error" role="alert" style="margin:0">${esc(error)}</p>` : ''}
+        <button class="btn btn-primary btn-block btn-lg" type="submit">${login ? 'Sign in' : 'Create my account'}</button>
+        <p class="muted" style="margin:0;font-size:14px">Demo login: customer@crustline.demo / customer123</p>
+      </form>
+    </div>
+  </div>`;
+}
+
+async function signedIn() {
+  const user = Auth.user();
+  $('#page').innerHTML = `<h1 style="font-size:clamp(36px,5vw,46px)">Hi, ${esc(user.name.split(' ')[0])}</h1><p class="loading">Loading your account…</p>`;
+  try {
+    const [me, orders] = await Promise.all([api('/api/auth/me', { auth: true }), api('/api/orders/my', { auth: true })]);
+    const p = me.points || 0;
+    $('#page').innerHTML = `
+    <h1 style="font-size:clamp(36px,5vw,46px)">Hi, ${esc(me.name.split(' ')[0])}</h1>
+    <div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:28px;align-items:flex-start">
+      <div style="flex:1 1 340px;min-width:0;display:grid;gap:24px">
+        <section class="club" style="display:block;padding:30px;border-radius:26px">
+          <p class="eyebrow">Crust Club</p>
+          <div style="font:700 60px var(--serif)">${p} <span style="font-size:22px;color:#F5E6D3">/ 100 points</span></div>
+          <div class="bar" style="background:rgba(255,255,255,.2)" role="progressbar" aria-valuenow="${Math.min(p, 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Points toward a free pizza"><div style="width:${Math.min(p, 100)}%;background:var(--gold)"></div></div>
+          <p style="margin:14px 0 0;color:#F5E6D3">${p >= 100 ? 'Free large pizza unlocked! Show this screen when you pick up your next order.' : `${100 - p} more points for a free large pizza.`}</p>
+        </section>
+        <section class="panel">
+          <h2 style="font-size:22px">Account</h2>
+          <dl class="totals" style="font-size:15px"><div><dt>Name</dt><dd>${esc(me.name)}</dd></div><div><dt>Email</dt><dd>${esc(me.email)}</dd></div></dl>
+          <button class="btn btn-outline" id="out" style="margin-top:18px">Sign out</button>
+        </section>
+      </div>
+      <section class="panel" style="flex:999 1 520px;min-width:0">
+        <h2 style="font-size:26px">Your orders</h2>
+        ${orders.length ? `<ul class="orders">${orders.map((o) => `
+          <li>
+            <img src="${esc(sized(o.items[0]?.image, 72, 72))}" alt="" width="72" height="72">
+            <div style="flex:1 1 200px;min-width:0">
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><strong>${esc(o.orderNumber)}</strong><span class="status ${esc(o.status)}">${esc(o.status)}</span></div>
+              <div class="muted" style="font-size:14px;margin-top:4px">${new Date(o.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${esc(o.type)}</div>
+              <div style="font-size:14px;margin-top:2px">${o.items.map((i) => `${i.quantity}× ${esc(i.name)}`).join(', ')}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+              <strong>${money(o.total)}</strong>
+              ${['Served', 'Cancelled'].includes(o.status) ? `<button class="btn btn-outline" style="min-height:44px" data-reorder="${o._id}">Reorder</button>` : `<a class="btn btn-primary" style="min-height:44px" href="track.html?id=${o._id}">Track order</a>`}
+            </div>
+          </li>`).join('')}</ul>` : '<p class="empty">No orders yet. <a href="menu.html">Order your first pizza</a>.</p>'}
+      </section>
+    </div>`;
+    $('#out').onclick = () => { Auth.clear(); location.reload(); };
+    document.querySelectorAll('[data-reorder]').forEach((b) => b.onclick = async () => {
+      const o = orders.find((x) => x._id === b.dataset.reorder);
+      const menu = await api('/api/menu');
+      let added = 0;
+      o.items.forEach((i) => { const m = menu.find((x) => x._id === i.menuItem && x.isAvailable); if (m) { for (let k = 0; k < i.quantity; k++) Cart.qty(m._id) ? Cart.change(m._id, 1) : Cart.add(m); added++; } });
+      if (added) location.href = 'checkout.html'; else toast('Those items are not available right now.', 4000);
+    });
+  } catch (err) {
+    $('#page').innerHTML = `<p class="alert alert-error">${esc(err.message)}</p>`;
+    if (!Auth.token()) signedOut();
+  }
+}
+
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; error = ''; signedOut(); } });
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'auth') return;
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Please wait…';
+  try {
+    if (tab === 'login') await Auth.login($('#email').value.trim(), $('#pass').value);
+    else await Auth.register($('#name').value.trim(), $('#email').value.trim(), $('#pass').value);
+    location.reload();
+  } catch (err) { error = err.message; signedOut(); }
+});
+
+Auth.token() ? signedIn() : signedOut();
+</script>
+</body>
+</html>

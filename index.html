@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crustline | Hand-tossed pizza in Akron, order direct</title>
+<meta name="description" content="Order hot pizza direct from Crustline in Akron, Ohio. Pickup, delivery or dine-in. No app fees, and every dollar earns Crust Club points toward a free pizza.">
+<meta property="og:title" content="Crustline | Order pizza direct">
+<meta property="og:description" content="Pickup, delivery or dine-in. Earn a free pizza with Crust Club.">
+<meta property="og:image" content="assets/img/hero.jpg">
+<meta name="theme-color" content="#B91C1C">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://crustline-api.onrender.com">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Crustline","servesCuisine":"Pizza","telephone":"+1-330-555-0148","address":{"@type":"PostalAddress","streetAddress":"120 South Main Street","addressLocality":"Akron","addressRegion":"OH","postalCode":"44308","addressCountry":"US"},"openingHours":["Mo-Th 11:00-22:00","Fr-Sa 11:00-23:00","Su 12:00-21:00"],"acceptsReservations":"False"}
+</script>
+</head>
+<body>
+<main>
+<section class="wrap hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Hand-tossed in Akron, Ohio</p>
+    <h1>Hot pizza, straight from our oven to your door.</h1>
+    <p class="hero-lead">Order direct for pickup or delivery. No app fees, and every dollar you spend earns Crust Club points toward a free pizza.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="menu.html">Order now</a>
+      <a class="btn btn-outline btn-lg" href="#app">Get the app</a>
+    </div>
+    <div class="hero-facts"><span>Pickup in about 20 min</span><span aria-hidden="true">·</span><span>Our own delivery</span><span aria-hidden="true">·</span><span>Dine-in welcome</span></div>
+  </div>
+  <div class="hero-media">
+    <img src="assets/img/hero.jpg" alt="Supreme pizza fresh from the oven" width="1600" height="1100" fetchpriority="high">
+    <div class="float-card">
+      <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></div>
+      <div><strong>Crust Club</strong><div class="muted" style="font-size:14px">100 points = a free large pizza</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-label="Ways to order" style="padding-bottom:72px">
+  <div class="grid">
+    <div class="card"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><h3>Pickup</h3><p>Choose a time, skip the line, and grab it hot from the counter.</p></div>
+    <div class="card"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M14 9V6h3"/></svg><h3>Delivery</h3><p>Our own drivers bring it to your door. Same prices as in the shop.</p></div>
+    <div class="card"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16M6 10v10M18 10v10M8 4h8l2 6H6z"/></svg><h3>At your table</h3><p>Already here? Order from your phone and we bring it to your table.</p></div>
+  </div>
+</section>
+
+<section class="section section-white" id="popular">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Our menu</p><h2>The pizzas regulars come back for</h2></div>
+      <a href="menu.html" style="font-weight:600">See the full menu</a>
+    </div>
+    <div class="grid" id="popular-grid">
+      <div class="skeleton" style="height:420px"></div><div class="skeleton" style="height:420px"></div><div class="skeleton" style="height:420px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="club">
+      <div style="flex:1 1 420px;min-width:0">
+        <p class="eyebrow">Crust Club</p>
+        <h2>Every dollar gets you closer to a free pizza.</h2>
+        <p style="font-size:18px;line-height:1.6;color:#F5E6D3;margin:20px 0 0">Order on our website or app and points are added automatically when your order is served. No cards to carry.</p>
+        <ol class="steps"><li><b>1</b>Order direct, pickup or delivery</li><li><b>2</b>Earn 1 point for every $1</li><li><b>3</b>100 points = a free large pizza</li></ol>
+      </div>
+      <div class="panel" style="flex:1 1 340px;min-width:0;color:var(--ink)" id="club-card">
+        <div class="muted" style="font-size:14px">Your points</div>
+        <div style="font:700 56px var(--serif)"><span id="pts">0</span> <span style="font-size:22px" class="muted">/ 100</span></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Points toward a free pizza"><div id="pts-bar" style="width:0%"></div></div>
+        <p class="muted" id="pts-text" style="margin:16px 0 0">Sign in to see your points.</p>
+        <a class="btn btn-primary btn-block" href="account.html" id="club-btn" style="margin-top:24px">Join Crust Club</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="app" style="padding-bottom:80px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+  <div style="flex:1 1 420px;min-width:0">
+    <p class="eyebrow">Get the app</p>
+    <h2 style="font-size:clamp(32px,4vw,44px);line-height:1.1">Reorder your usual in one tap.</h2>
+    <p class="muted" style="font-size:18px;margin:18px 0 0">Track your order live, see your points, and get our deals first.</p>
+    <ul class="app-perks">
+      <li><span class="perk-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span><div><strong>Reorder in one tap</strong><span>Your last order is saved, so Friday night takes ten seconds.</span></div></li>
+      <li><span class="perk-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>Live order tracking</strong><span>See when it hits the oven, when it's ready and when it's on the way.</span></div></li>
+      <li><span class="perk-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg></span><div><strong>Crust Club points</strong><span>Points add up by themselves. 100 points gets you a free large pizza.</span></div></li>
+      <li><span class="perk-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></span><div><strong>App-only deals</strong><span>Promo codes like FEAST20 land in the app before anywhere else.</span></div></li>
+    </ul>
+    <div class="hero-actions" style="margin-top:32px">
+      <a class="btn btn-dark btn-lg" href="https://expo.dev/accounts/wasikayani/projects/crustline-app/builds/3801901c-ae3b-4910-85f5-1bb90a1afa0e" target="_blank" rel="noopener">Download for Android</a>
+      <span class="btn btn-outline btn-lg" aria-disabled="true" style="cursor:default">iPhone: coming soon</span>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:28px">
+      <img src="assets/img/qr.png" alt="QR code to download the Crustline Android app" width="120" height="120" style="border-radius:12px;background:#fff;padding:6px;border:1px solid var(--line)">
+      <span class="muted" style="max-width:180px">Scan with your phone camera to install</span>
+    </div>
+  </div>
+  <div class="phone" style="width:300px;margin:0 auto"><img src="assets/img/app-menu.jpg" alt="The Crustline app menu screen" width="720" height="1570" loading="lazy"></div>
+</section>
+
+<section class="section section-white" aria-label="Inside the app">
+  <div class="wrap">
+    <p class="eyebrow" style="text-align:center">Inside the app</p>
+    <h2 style="text-align:center;font-size:clamp(32px,4vw,44px)">Everything you need, nothing you don't.</h2>
+    <div class="shots">
+      <figure><div class="phone"><img src="assets/img/app-summary.jpg" alt="Order summary with pickup, delivery and dine-in" width="720" height="1570" loading="lazy"></div><figcaption><strong>Choose how you want it</strong><span>Pickup, delivery or dine-in, with the full bill before you order.</span></figcaption></figure>
+      <figure><div class="phone"><img src="assets/img/app-tracking.jpg" alt="Order tracking showing an order ready" width="720" height="1570" loading="lazy"></div><figcaption><strong>Track it live</strong><span>See every step, from the oven to your hands.</span></figcaption></figure>
+      <figure><div class="phone"><img src="assets/img/app-profile.jpg" alt="Profile with Crust Club points" width="720" height="1570" loading="lazy"></div><figcaption><strong>Earn free pizza</strong><span>Points add up automatically with every order.</span></figcaption></figure>
+      <figure><div class="phone"><img src="assets/img/app-login.jpg" alt="Crustline login screen" width="720" height="1570" loading="lazy"></div><figcaption><strong>One account everywhere</strong><span>The same login and points on the app and the website.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-label="Reviews">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow" style="color:var(--faint)">Sample reviews (demo)</p><h2>Loved by our neighbours</h2><p class="muted" style="margin:10px 0 0;font-size:17px"><strong style="color:#B45309">★ 4.8</strong> on Google · 1,240 reviews</p></div>
+      <a class="btn btn-primary" href="#visit">Leave a review</a>
+    </div>
+    <div class="reviews">
+      <figure><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>Best pepperoni in town. Ordering in the app is faster than calling, and I got a free pizza last month.</blockquote><figcaption>Jordan M.</figcaption></figure>
+      <figure><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>The Sicilian sheet fed our whole team. Delivery came hot and right on time.</blockquote><figcaption>Priya S.</figcaption></figure>
+      <figure><div class="stars" aria-label="4 stars">★★★★☆</div><blockquote>Garlic knots are a must. Love seeing my order status live while I wait.</blockquote><figcaption>Marcus T.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="visit">
+  <div class="wrap visit">
+    <div style="flex:1 1 340px;min-width:0">
+      <h2 style="font-size:40px;margin-bottom:24px">Visit us</h2>
+      <dl>
+        <div><dt>Address</dt><dd>120 South Main Street, Akron, OH 44308</dd></div>
+        <div><dt>Hours</dt><dd>Mon–Thu 11 am – 10 pm<br>Fri–Sat 11 am – 11 pm<br>Sun 12 pm – 9 pm</dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+13305550148">(330) 555-0148</a></dd></div>
+      </dl>
+      <a class="btn btn-dark" style="margin-top:28px" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=41.0814&mlon=-81.5190#map=17/41.0814/-81.5190">Get directions</a>
+    </div>
+    <div class="map"><img src="assets/img/map.jpg" alt="Map of downtown Akron with Crustline on South Main Street" width="1200" height="760" loading="lazy"></div>
+  </div>
+</section>
+</main>
+
+<script src="assets/js/app.js"></script>
+<script>
+renderChrome('home');
+const POPULAR = ['Classic Pepperoni Pizza', 'Margherita Pizza', 'Supreme Pizza', 'White Garlic Ricotta Pizza', 'BBQ Chicken Pizza', 'Sicilian Sheet Pizza'];
+api('/api/menu').then((menu) => {
+  let items = POPULAR.map((n) => menu.find((m) => m.name === n)).filter(Boolean);
+  if (items.length < 3) items = menu.filter((m) => m.category === 'Pizzas').slice(0, 6);
+  $('#popular-grid').innerHTML = items.map((m) => `
+    <article class="food-card">
+      <div class="img"><img src="${esc(sized(m.image, 400, 220))}" alt="${esc(m.name)}" loading="lazy" width="400" height="220"></div>
+      <div class="body">
+        <h3>${esc(m.name.replace(/ Pizza$/, ''))}</h3>
+        <p>${esc(m.description)}</p>
+        <div class="price-row"><span class="price">${money(m.price)}</span>
+        ${m.isAvailable ? `<button class="btn btn-primary btn-add" data-id="${m._id}" aria-label="Add ${esc(m.name)}">Add</button>` : '<span class="tag tag-sold">Sold out today</span>'}</div>
+      </div>
+    </article>`).join('');
+  $('#popular-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]');
+    if (b) Cart.add(items.find((m) => m._id === b.dataset.id));
+  });
+}).catch((err) => { $('#popular-grid').innerHTML = `<p class="alert alert-error">${esc(err.message)}</p>`; });
+
+if (Auth.token()) {
+  api('/api/auth/me', { auth: true }).then((me) => {
+    const p = me.points || 0, shown = Math.min(p, 100);
+    $('#pts').textContent = p;
+    $('#pts-bar').style.width = shown + '%';
+    $('#pts-text').textContent = p >= 100 ? 'Free large pizza unlocked! Show this at pickup.' : `${100 - p} points to a free large pizza.`;
+    $('#club-btn').textContent = 'See my account';
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
