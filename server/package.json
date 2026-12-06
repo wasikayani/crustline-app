@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "pizza-direct-server",
   "version": "1.0.0",
   "description": "Hearth & Slice restaurant API (Express + MongoDB)",
   "main": "server.js",

@@ -51,23 +51,48 @@ Expo app (React Native)  ──JSON──>  Express API  ──Mongoose──>  
 - When the manager marks an order **Served**, the server adds `floor(total)` points to the customer (`$inc`).
 - `GET /api/auth/me` returns the customer's points for the rewards card.
 
-## Run it locally
+## Setup on a new computer (step by step)
 
-### 1. Server
+Follow this once on any Windows laptop (for example a teammate's).
+
+### 1. Install these first
+| Tool | Where | Check it works |
+|---|---|---|
+| Node.js LTS | nodejs.org | `node -v` |
+| Git | git-scm.com | `git --version` |
+| MongoDB Community Server (tick "Install as a Service") | mongodb.com/try/download/community | MongoDB Compass connects to `mongodb://127.0.0.1:27017` |
+| Expo Go app on your Android phone | Play Store | — |
+
+### 2. Download the project
 ```bash
+git clone https://github.com/wasikayani/pizza-direct-app.git
+cd pizza-direct-app
+npm install
 cd server
 npm install
-cp .env.example .env      # then set MONGO_URI and JWT_SECRET
-npm run seed              # 18 menu items + demo users
-npm start                 # http://localhost:5000
 ```
 
-### 2. App
-```bash
-npm install
-npx expo start            # scan the QR code with Expo Go
+### 3. Create the server settings file
+In the `server` folder, copy `.env.example` to a new file named `.env` and fill it in:
 ```
-In Expo Go the app finds the server automatically on the same Wi-Fi (it uses the laptop that served the QR code). The phone and the laptop must be on the same network.
+PORT=5055
+MONGO_URI=mongodb://127.0.0.1:27017/pizza_direct
+JWT_SECRET=any-long-random-text-you-make-up
+```
+`.env` is never uploaded to GitHub, so each computer makes its own.
+
+### 4. Load the demo data and start the server
+```bash
+npm run seed     # 18 menu items + demo users (run once)
+npm start        # Server running on http://localhost:5055
+```
+Keep this window open.
+
+### 5. Start the app (second window, project root)
+```bash
+npx expo start
+```
+Scan the QR code with **Expo Go**. The phone and laptop must be on the **same Wi-Fi**; the app finds the server by itself.
 
 ### Demo logins
 | Role | Email | Password |
@@ -77,8 +102,23 @@ In Expo Go the app finds the server automatically on the same Wi-Fi (it uses the
 
 ### Tests
 ```bash
-npm test                  # 4 suites, 42 tests (cart, orders, totals, rules)
+npm test         # 4 suites, 42 tests (cart, orders, totals, rules)
 ```
+
+### Build an Android APK (to install without Expo Go)
+```bash
+npx eas-cli login
+npx eas-cli build -p android --profile preview
+```
+First time: answer **Yes** to create the project and to generate a keystore. After 10 to 20 minutes you get a link and QR code: open it on the phone, download the APK and allow "Install unknown apps". The APK still talks to the laptop server, so keep `npm start` running and stay on the same Wi-Fi.
+
+### If something does not work
+| Problem | Fix |
+|---|---|
+| App says it cannot reach the server | Same Wi-Fi? Server window still running? Allow **Node.js** through Windows Firewall on **Private** networks. |
+| `MongooseServerSelectionError` | MongoDB service is not running: open *Services* and start **MongoDB**. |
+| Port 5055 already in use | Another copy of the server is running; close it. |
+| Login fails | Run `npm run seed` again in `server`. |
 
 ## A3 deliverables
 | Item | Link |

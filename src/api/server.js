@@ -11,15 +11,15 @@
 //   2. Expo Go only: the laptop that served the QR code (Constants.expoConfig.hostUri)
 //   3. the default address below
 //   4. auto-discovery: the phone reads its own IP (e.g. 10.0.13.40) and asks every
-//      address 10.0.13.1 … 10.0.13.254 on port 5000 "are you /api/health?"
+//      address 10.0.13.1 … 10.0.13.254 on port 5055 "are you /api/health?"
 //   5. if nothing answers: the user types the IP the server prints (ServerStatus box)
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Network from 'expo-network';
 
-export const PORT = 5000;
-export const DEFAULT_URL = 'http://192.168.100.9:5000'; // home Wi-Fi (only a starting guess)
+export const PORT = 5055;
+export const DEFAULT_URL = 'http://192.168.100.9:5055'; // home Wi-Fi (only a starting guess)
 const SERVER_KEY = '@hearthslice/serverUrl';
 const CHECK_MS = 1500; // how long to wait for one address
 const BATCH = 64; // how many addresses are asked at the same time while scanning
@@ -40,7 +40,7 @@ function setStatus(next) {
   listeners.forEach((l) => l({ baseUrl, status }));
 }
 
-// "10.0.13.61" or "10.0.13.61:5000" or "http://10.0.13.61:5000/" -> "http://10.0.13.61:5000"
+// "10.0.13.61" or "10.0.13.61:5055" or "http://10.0.13.61:5055/" -> "http://10.0.13.61:5055"
 export function toServerUrl(text) {
   let t = String(text || '').trim().replace(/\/+$/, '');
   if (!t) return null;
@@ -56,7 +56,7 @@ export async function isServerAt(url, ms = CHECK_MS) {
   try {
     const res = await fetch(`${url}/api/health`, { signal: controller.signal });
     const data = await res.json();
-    return res.ok && data?.status === 'ok';
+    return res.ok && data?.status === 'ok' && data?.app === 'hearth-slice'; // A3: never connect to the A2 server
   } catch {
     return false;
   } finally {

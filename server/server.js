@@ -21,7 +21,7 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5055; // A3: different from A2 (5000)
 
 // ---------- Middleware (runs before every route) ----------
 app.use(cors()); // allow the Expo app (other origin) to call this API
@@ -30,7 +30,7 @@ app.use(express.json()); // read JSON request bodies into req.body
 // ---------- Routes ----------
 // Health check: quick way to see if the server is running and reachable
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString() });
+  res.json({ status: 'ok', app: 'hearth-slice', time: new Date().toISOString() });
 });
 
 // Q5: register and login
