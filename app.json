@@ -42,7 +42,7 @@
       "expo-image"
     ],
     "extra": {
-      "apiUrl": ""
+      "apiUrl": "https://crustline-api.onrender.com"
     }
   }
 }
