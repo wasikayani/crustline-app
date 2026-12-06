@@ -41,7 +41,7 @@ describe('createOrder', () => {
   test('new order is Pending with id, total, type and timestamp', () => {
     const order = makeOrder();
     expect(order.status).toBe('Pending');
-    expect(order.id).toMatch(/^HS-\d{5}$/);
+    expect(order.id).toMatch(/^CL-\d{5}$/);
     expect(order.total).toBe(calculateTotals(items, 0).grandTotal);
     expect(order.type).toBe('Dine-in');
     expect(order.tableNumber).toBe(3);

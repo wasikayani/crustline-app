@@ -59,7 +59,7 @@ import { useAuth } from '../context/AuthContext';
 import useForm from '../hooks/useForm';
 import { radius, spacing } from '../theme/colors';
 
-// Brand logo layers (pizza slice + flame), shared with the app icon and splash
+// Brand logo layers (pizza slice + direct-line waves), shared with the app icon and splash
 const LOGO_FORK = require('../../assets/brand/logo-fork.png');
 const LOGO_LEAF = require('../../assets/brand/logo-leaf.png');
 
@@ -185,7 +185,7 @@ export default function LoginScreen() {
         showSuccessThenNavigate(
           data,
           'Account created!',
-          `${data.name} is now registered as a Customer. Welcome to Hearth & Slice!`,
+          `${data.name} is now registered as a Customer. Welcome to Crustline!`,
         );
       } else {
         const data = await request('/api/auth/login', {
@@ -236,11 +236,11 @@ export default function LoginScreen() {
               }}
             >
               <View style={styles.logo}>
-                {/* Hearth & Slice logo: same slice + flame layers as the app icon and splash */}
+                {/* Crustline logo: same slice + direct-line layers as the app icon and splash */}
                 <Image source={LOGO_FORK} style={styles.logoLayer} />
                 <Image source={LOGO_LEAF} style={styles.logoLayer} />
               </View>
-              <Text style={styles.brand}>Hearth & Slice</Text>
+              <Text style={styles.brand}>Crustline</Text>
               <Text style={styles.tagline}>Order ahead. Skip the queue.</Text>
             </Animated.View>
           </View>
@@ -360,8 +360,8 @@ export default function LoginScreen() {
             <View style={styles.hint}>
               <Ionicons name="information-circle-outline" size={16} color={colors.primaryText} />
               <Text style={styles.hintText}>
-                Customer: customer@hearthslice.demo / customer123{'\n'}
-                Manager: manager@hearthslice.demo / manager123
+                Customer: customer@crustline.demo / customer123{'\n'}
+                Manager: manager@crustline.demo / manager123
               </Text>
             </View>
           )}

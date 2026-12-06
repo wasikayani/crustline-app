@@ -1,5 +1,5 @@
 // server/data/menuItems.js
-// A3 – demo menu for "Hearth & Slice" (a made-up pizzeria brand used for the demo).
+// A3 – demo menu for "Crustline" (a made-up pizzeria brand used for the demo).
 // Prices are in US dollars. Photos are placeholder images (not the real shop's photos).
 // MongoDB creates the _id for each item automatically.
 

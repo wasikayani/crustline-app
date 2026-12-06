@@ -1,7 +1,7 @@
 // server/models/Order.js
 // A customer's order. It stores the id of the user who placed it, a copy of each
 // item (name and price at the time of ordering) and the bill totals.
-// Q7: orderNumber (short code shown in the app, e.g. "HS-48213"), item image, and a
+// Q7: orderNumber (short code shown in the app, e.g. "CL-48213"), item image, and a
 //     history of every status change (used by the tracking screen).
 
 const mongoose = require('mongoose');
@@ -29,7 +29,7 @@ const historySchema = new mongoose.Schema(
 
 const orderSchema = new mongoose.Schema(
   {
-    orderNumber: { type: String, required: true, unique: true }, // e.g. "HS-48213"
+    orderNumber: { type: String, required: true, unique: true }, // e.g. "CL-48213"
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     items: {
       type: [orderItemSchema],

@@ -16,7 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setAuthToken } from '../api/client';
 
 const AuthContext = createContext(null);
-const AUTH_KEY = '@hearthslice/auth';
+const AUTH_KEY = '@crustline/auth';
 
 // The server sends "name" and "_id"; the A1 screens use "fullName" and "id"
 function toAppUser(data) {

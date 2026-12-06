@@ -1,4 +1,4 @@
-# Hearth & Slice — Direct Ordering App for Local Pizzerias
+# Crustline — Direct Ordering App for Local Pizzerias
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | **Assignment** | A3 — Real business, real problem, working demo app |
 | **Stack** | React Native (Expo) · Node.js + Express · MongoDB (Mongoose) · JWT |
 
-> **Demo only.** "Hearth & Slice" is a made-up brand. This app does not use any real business's name or logo, and all food photos are placeholders. It is not published on the Play Store or App Store.
+> **Demo only.** "Crustline" is a made-up brand. This app does not use any real business's name or logo, and all food photos are placeholders. It is not published on the Play Store or App Store.
 
 ---
 
@@ -27,14 +27,14 @@ People buy pizza again and again, so a shop's **own** app pays off quickly: ever
 | Business problem | Feature in this app |
 |---|---|
 | Commission on every order | **Direct ordering** for **Pickup** or the shop's own **Delivery** (address + time), with no per-order fee |
-| Customers don't come back | **Slice Rewards**: 1 point per $1, and 100 points = a free large pizza |
+| Customers don't come back | **Crust Club**: 1 point per $1, and 100 points = a free large pizza |
 | Reordering takes effort | **One-tap Reorder** on past orders |
 | Customer can't see the order | **Live order tracking** (Pending → Preparing → Ready → Served) |
 | Owner can't control the menu | **Manager dashboard**: add or edit items, mark sold out, update order status |
 | Wrong totals or prices | The **server** calculates every bill (6.75% sales tax); the app only sends item ids |
 
 ### Screens (customer)
-Login · Menu (search, categories, "Order direct & earn points" banner) · Cart (promo codes) · Order Summary (Pickup / Delivery / Dine-in) · Order Tracking · My Orders (Reorder) · Profile (Slice Rewards, dark mode)
+Login · Menu (search, categories, "Order direct & earn points" banner) · Cart (promo codes) · Order Summary (Pickup / Delivery / Dine-in) · Order Tracking · My Orders (Reorder) · Profile (Crust Club, dark mode)
 
 ### Screens (manager)
 Dashboard: live orders, status updates, menu management
@@ -65,8 +65,8 @@ Follow this once on any Windows laptop (for example a teammate's).
 
 ### 2. Download the project
 ```bash
-git clone https://github.com/wasikayani/pizza-direct-app.git
-cd pizza-direct-app
+git clone https://github.com/wasikayani/crustline-app.git
+cd crustline-app
 npm install
 cd server
 npm install
@@ -97,8 +97,8 @@ Scan the QR code with **Expo Go**. The phone and laptop must be on the **same Wi
 ### Demo logins
 | Role | Email | Password |
 |---|---|---|
-| Customer | customer@hearthslice.demo | customer123 |
-| Manager | manager@hearthslice.demo | manager123 |
+| Customer | customer@crustline.demo | customer123 |
+| Manager | manager@crustline.demo | manager123 |
 
 ### Tests
 ```bash
@@ -128,4 +128,4 @@ First time: answer **Yes** to create the project and to generate a keystore. Aft
 | Report (PDF) | *(submitted on LMS)* |
 
 ## Built on
-This project reuses our A2 restaurant app (server + database). For A3 we changed it into a pizza-shop app, switched prices to US dollars and added Pickup/Delivery ordering, Slice Rewards and one-tap Reorder.
+This project reuses our A2 restaurant app (server + database). For A3 we changed it into a pizza-shop app, switched prices to US dollars and added Pickup/Delivery ordering, Crust Club and one-tap Reorder.

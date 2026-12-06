@@ -22,7 +22,7 @@ const OrdersContext = createContext(null);
 export function toAppOrder(o) {
   return {
     id: o._id, // used for API calls and navigation
-    code: o.orderNumber, // short code shown to people, e.g. "HS-48213"
+    code: o.orderNumber, // short code shown to people, e.g. "CL-48213"
     userId: o.user?._id ?? o.user,
     customerName: o.user?.name ?? 'Customer',
     items: o.items.map((i) => ({

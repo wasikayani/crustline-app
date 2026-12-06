@@ -1,5 +1,5 @@
 // server/server.js
-// Hearth & Slice API – the Express server for the Restaurant App (Assignment 2).
+// Crustline API – the Express server for the Restaurant App (Assignment 2).
 // Q2: basic setup – environment variables, middleware, health check,
 //     404 handler for unknown routes and a JSON error handler.
 // Q3: connects to MongoDB before the server starts listening.
@@ -30,7 +30,7 @@ app.use(express.json()); // read JSON request bodies into req.body
 // ---------- Routes ----------
 // Health check: quick way to see if the server is running and reachable
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', app: 'hearth-slice', time: new Date().toISOString() });
+  res.json({ status: 'ok', app: 'crustline', time: new Date().toISOString() });
 });
 
 // Q5: register and login

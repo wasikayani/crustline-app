@@ -23,7 +23,7 @@ function AppContent() {
   const { isHydrated: authReady } = useAuth();
   const isReady = authReady;
 
-  // Animated Hearth & Slice launch screen = loading screen while the saved login loads
+  // Animated Crustline launch screen = loading screen while the saved login loads
   const [showSplash, setShowSplash] = useState(true);
   const hideSplash = useCallback(() => setShowSplash(false), []);
 

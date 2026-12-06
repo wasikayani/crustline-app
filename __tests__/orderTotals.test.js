@@ -1,5 +1,5 @@
 // __tests__/orderTotals.test.js
-// A3 (Hearth & Slice): checks the Order Summary maths in US dollars
+// A3 (Crustline): checks the Order Summary maths in US dollars
 // (no service charge, 6.75% sales tax, promo applied before tax).
 
 import {

@@ -20,7 +20,7 @@ import * as Network from 'expo-network';
 
 export const PORT = 5055;
 export const DEFAULT_URL = 'http://192.168.100.9:5055'; // home Wi-Fi (only a starting guess)
-const SERVER_KEY = '@hearthslice/serverUrl';
+const SERVER_KEY = '@crustline/serverUrl';
 const CHECK_MS = 1500; // how long to wait for one address
 const BATCH = 64; // how many addresses are asked at the same time while scanning
 
@@ -56,7 +56,7 @@ export async function isServerAt(url, ms = CHECK_MS) {
   try {
     const res = await fetch(`${url}/api/health`, { signal: controller.signal });
     const data = await res.json();
-    return res.ok && data?.status === 'ok' && data?.app === 'hearth-slice'; // A3: never connect to the A2 server
+    return res.ok && data?.status === 'ok' && data?.app === 'crustline'; // A3: never connect to the A2 server
   } catch {
     return false;
   } finally {

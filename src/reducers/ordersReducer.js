@@ -58,7 +58,7 @@ export const secondsBetween = (from, to) => Math.max(0, Math.floor((to - from) /
 // the reducer) so the reducer stays pure: same input -> same output.
 export function createOrder({ items, totals, promoCode, type, tableId, tableNumber, pickupTime, user, now = Date.now() }) {
   return {
-    id: `HS-${String(now).slice(-5)}`,
+    id: `CL-${String(now).slice(-5)}`,
     userId: user?.id ?? 'guest',
     customerName: user?.fullName ?? 'Guest',
     items: items.map(({ id, name, price, quantity, note, image }) => ({

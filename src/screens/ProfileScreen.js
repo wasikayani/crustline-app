@@ -79,7 +79,7 @@ export default function ProfileScreen() {
         <View style={styles.loyaltyCard}>
           <View style={styles.loyaltyTop}>
             <Ionicons name="pizza" size={22} color={colors.onPrimary} />
-            <Text style={styles.loyaltyTitle}>Slice Rewards</Text>
+            <Text style={styles.loyaltyTitle}>Crust Club</Text>
             <Text style={styles.loyaltyPoints}>{points} pts</Text>
           </View>
           <View style={styles.progressTrack}>
@@ -141,7 +141,7 @@ export default function ProfileScreen() {
         <Text style={styles.logoutText}>Log out</Text>
       </TouchableOpacity>
 
-      <Text style={styles.footer}>Hearth & Slice · version 1.0.0</Text>
+      <Text style={styles.footer}>Crustline · version 1.0.0</Text>
     </ScrollView>
   );
 }

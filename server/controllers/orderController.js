@@ -26,14 +26,14 @@ const FINAL_STATUSES = ['Served', 'Cancelled'];
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
-// Short readable code like "HS-48213" (the long MongoDB _id is not nice to read)
+// Short readable code like "CL-48213" (the long MongoDB _id is not nice to read)
 async function createOrderNumber() {
   for (let i = 0; i < 5; i += 1) {
-    const code = `HS-${Math.floor(10000 + Math.random() * 90000)}`;
+    const code = `CL-${Math.floor(10000 + Math.random() * 90000)}`;
     // eslint-disable-next-line no-await-in-loop
     if (!(await Order.exists({ orderNumber: code }))) return code;
   }
-  return `HS-${Date.now()}`; // practically never needed
+  return `CL-${Date.now()}`; // practically never needed
 }
 
 // Fills in the user's name and the table number so the app can show them

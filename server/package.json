@@ -1,7 +1,7 @@
 {
-  "name": "pizza-direct-server",
+  "name": "crustline-server",
   "version": "1.0.0",
-  "description": "Hearth & Slice restaurant API (Express + MongoDB)",
+  "description": "Crustline restaurant API (Express + MongoDB)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

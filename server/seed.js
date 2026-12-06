@@ -40,7 +40,7 @@ async function seed() {
 
   // Q7: a few demo bookings (dates relative to today), so the app has full slots
   // and the manager has requests to accept or decline.
-  const guests = createdUsers.find((u) => u.email === 'guests@hearthslice.demo');
+  const guests = createdUsers.find((u) => u.email === 'guests@crustline.demo');
   const tableByNumber = (n) => createdTables.find((t) => t.number === n)._id;
   const dayKey = (daysFromToday) => {
     const d = new Date();

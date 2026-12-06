@@ -10,7 +10,7 @@ export const STATUS_META = {
   Pending: { icon: 'time-outline', colorKey: 'accent', title: 'Order received', sub: 'Waiting for the kitchen to start.' },
   Preparing: { icon: 'flame-outline', colorKey: 'primaryText', title: 'Being prepared', sub: 'Our chefs are cooking your food.' },
   Ready: { icon: 'bag-check-outline', colorKey: 'success', title: 'Ready!', sub: 'Your order is ready.' },
-  Served: { icon: 'restaurant-outline', colorKey: 'primaryText', title: 'Served – enjoy!', sub: 'Thank you for ordering with Hearth & Slice.' },
+  Served: { icon: 'restaurant-outline', colorKey: 'primaryText', title: 'Served – enjoy!', sub: 'Thank you for ordering with Crustline.' },
   Cancelled: { icon: 'close-circle-outline', colorKey: 'error', title: 'Order cancelled', sub: 'This order was cancelled.' },
 };
 

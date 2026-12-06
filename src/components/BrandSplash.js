@@ -1,5 +1,5 @@
 // src/components/BrandSplash.js
-// Animated Hearth & Slice launch screen, shown for ~2.6 s when the app opens.
+// Animated Crustline launch screen, shown for ~2.6 s when the app opens.
 // It sits ON TOP of the navigator (absolute fill), so the Login screen is
 // already rendered underneath and appears instantly when the splash fades out.
 //
@@ -8,7 +8,7 @@
 //   0.15s  fork slides up into the tile           – translateY 40 → 0
 //   0.55s  leaf "grows" out of the fork           – scale 0 → 1, rotate -40° → 0°
 //   0.90s  two rings pulse out behind the logo    – loop
-//   0.95s  "Hearth & Slice" + tagline fade/slide in
+//   0.95s  "Crustline" + tagline fade/slide in
 //   1.00s  progress bar fills to 100%
 //   2.40s  whole splash fades out → onFinish()
 //
@@ -152,9 +152,9 @@ export default function BrandSplash({ onFinish, isReady = true }) {
           }}
         >
           <Text style={styles.name}>
-            Hearth <Text style={styles.nameAccent}>& Slice</Text>
+            Crust<Text style={styles.nameAccent}>line</Text>
           </Text>
-          <Text style={styles.tagline}>ORDER DIRECT · EARN EVERY SLICE</Text>
+          <Text style={styles.tagline}>YOUR DIRECT LINE TO GREAT PIZZA</Text>
         </Animated.View>
       </View>
 
