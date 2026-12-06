@@ -10,6 +10,20 @@
 
 > **Demo only.** "Crustline" is a made-up brand. This app does not use any real business's name or logo, and all food photos are placeholders. It is not published on the Play Store or App Store.
 
+## Try it
+
+| | |
+|---|---|
+| **Android app (APK)** | [Download from Expo](https://expo.dev/accounts/wasikayani/projects/crustline-app/builds/3801901c-ae3b-4910-85f5-1bb90a1afa0e) |
+| **Website** | [teeztech.com/crustline](https://teeztech.com/crustline/) (same server, same accounts and orders as the app) |
+| **Demo video** | [youtu.be/1betPzb4QO4](https://youtu.be/1betPzb4QO4) |
+| **Customer login** | customer@crustline.demo / customer123 |
+| **Manager login** | manager@crustline.demo / manager123 |
+
+The server runs on a free plan and sleeps when idle, so the first request can take up to about 50 seconds.
+
+The website source is in [`website/`](website): plain HTML, CSS and JavaScript, no build step. Upload the folder to any static host.
+
 ---
 
 ## The problem we are solving
