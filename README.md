@@ -16,7 +16,7 @@
 |---|---|
 | **Android app (APK)** | [Download from Expo](https://expo.dev/artifacts/eas/AYYbbWWAbwTYjR1gKq9HPScxIPv0v0R8wFT_TvdJqZM.apk) |
 | **Website** | [teeztech.com/crustline](https://teeztech.com/crustline/) (same server, same accounts and orders as the app) |
-| **Demo video** | [youtu.be/1betPzb4QO4](https://youtu.be/1betPzb4QO4) |
+| **Demo video** | [youtu.be/u51GBv1-6bY](https://youtu.be/u51GBv1-6bY) |
 | **Customer login** | customer@crustline.demo / customer123 |
 | **Manager login** | manager@crustline.demo / manager123 |
 
