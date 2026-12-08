@@ -32,7 +32,9 @@ import ReservationScreen from '../screens/ReservationScreen';
 import MyReservationsScreen from '../screens/MyReservationsScreen';
 import MyOrdersScreen from '../screens/MyOrdersScreen';
 import OrderTrackingScreen from '../screens/OrderTrackingScreen';
+import CountryScreen from '../screens/CountryScreen';
 import { useAuth } from '../context/AuthContext';
+import { useRegion } from '../context/RegionContext';
 import { useTheme } from '../context/ThemeContext';
 import { CartProvider, useCart } from '../context/CartContext';
 import { useOrders } from '../context/OrdersContext';
@@ -187,7 +189,10 @@ function MainTabs() {
         />
       )}
       <Tab.Screen name="MenuTab" component={MenuStackScreen} options={{ title: 'Menu' }} />
-      {/* A3: table booking removed – a takeout pizzeria needs ordering, not reservations */}
+      {/* Customers book tables here; the manager accepts or declines them in Dashboard > Bookings */}
+      {!isManager && (
+        <Tab.Screen name="BookTab" component={BookStackScreen} options={{ title: 'Book' }} />
+      )}
       <Tab.Screen
         name="CartTab"
         component={CartStackScreen}
@@ -215,10 +220,12 @@ function MainTabs() {
   );
 }
 
-// Cart state lives only while a user is logged in
+// Cart state lives only while a user is logged in.
+// A3: key = country, so changing the country starts a fresh cart (prices differ).
 function MainWithCart() {
+  const { code } = useRegion();
   return (
-    <CartProvider>
+    <CartProvider key={code}>
       <MainTabs />
     </CartProvider>
   );
@@ -226,6 +233,7 @@ function MainWithCart() {
 
 export default function AppNavigator() {
   const { user } = useAuth();
+  const { code: regionCode } = useRegion();
   const { colors, isDark } = useTheme();
 
   // Give React Navigation our palette so its backgrounds match in light/dark mode
@@ -245,7 +253,9 @@ export default function AppNavigator() {
   return (
     <NavigationContainer theme={navigationTheme}>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
-        {user ? (
+        {!regionCode ? (
+          <RootStack.Screen name="Country" component={CountryScreen} />
+        ) : user ? (
           <RootStack.Screen name="Main" component={MainWithCart} />
         ) : (
           <RootStack.Screen

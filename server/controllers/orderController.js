@@ -13,12 +13,11 @@ const MenuItem = require('../models/MenuItem');
 const Table = require('../models/Table');
 const User = require('../models/User');
 
-// Same numbers as the app (src/utils/orderTotals.js and src/reducers/cartReducer.js)
-const SERVICE_CHARGE_RATE = 0; // A3: US pizzerias do not add a service charge
-const SALES_TAX_RATE = 0.0675; // A3: example US sales tax (6.75%)
+const { REGIONS, regionFrom, roundMoney, priceFor } = require('../config/regions');
+
+// Same rules as the app (src/utils/orderTotals.js and src/config/regions.js)
+// A3: tax, currency and points depend on the country (config/regions.js)
 const PROMO_CODES = { WELCOME10: 10, FEAST20: 20 }; // code -> discount percent
-const round2 = (n) => Math.round(n * 100) / 100; // dollars and cents
-const POINTS_PER_DOLLAR = 1; // A3 loyalty: 1 point for every whole dollar of a served order
 
 // Order life cycle: Pending -> Preparing -> Ready -> Served   (Cancelled only from Pending)
 const STATUS_FLOW = ['Pending', 'Preparing', 'Ready', 'Served'];
@@ -52,6 +51,7 @@ async function busyTableIds() {
 async function createOrder(req, res) {
   try {
     const { items, type, table, pickupTime, promoCode, deliveryAddress } = req.body;
+    const region = regionFrom(req);
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: 'An order needs at least one item' });
@@ -84,7 +84,7 @@ async function createOrder(req, res) {
       orderItems.push({
         menuItem: dish._id,
         name: dish.name,
-        price: dish.price, // price from the DATABASE, not from the app
+        price: priceFor(dish, region), // price from the DATABASE (for this country), not from the app
         quantity,
         note: (item.note || '').trim(),
         image: dish.image,
@@ -117,15 +117,27 @@ async function createOrder(req, res) {
     if (type === 'Delivery' && address.length < 5) {
       return res.status(400).json({ message: 'Please enter your delivery address' });
     }
+    const phone = typeof req.body.contactPhone === 'string' ? req.body.contactPhone.trim() : '';
+    // (older app builds send no country and no phone, so only newer ones must include it)
+    if (type === 'Delivery' && req.get('X-Region') && !/^[+\d][\d\s()-]{6,}$/.test(phone)) {
+      return res.status(400).json({ message: 'Please enter a phone number for the driver' });
+    }
+    if (req.body.paymentMethod && req.body.paymentMethod !== 'Cash') {
+      return res.status(400).json({ message: 'Online payment is coming soon. Please pay with cash.' });
+    }
 
-    // Bill (rounded to whole rupees). Same order as the app:
-    // subtotal -> discount -> service charge + tax on the amount after discount
-    const subtotal = round2(orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0));
-    const discount = round2((subtotal * discountPercent) / 100);
-    const afterDiscount = round2(subtotal - discount);
-    const serviceCharge = round2(afterDiscount * SERVICE_CHARGE_RATE);
-    const salesTax = round2(afterDiscount * SALES_TAX_RATE);
-    const total = round2(afterDiscount + serviceCharge + salesTax);
+    // Bill, same order as the app: subtotal -> discount -> tax on the amount after discount.
+    // USA adds sales tax on top; UK prices already include VAT (shown, not added);
+    // Pakistan prices include tax (no tax line).
+    const money = (n) => roundMoney(n, region);
+    const subtotal = money(orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0));
+    const discount = money((subtotal * discountPercent) / 100);
+    const afterDiscount = money(subtotal - discount);
+    const serviceCharge = 0;
+    const salesTax = region.taxIncluded
+      ? money(afterDiscount - afterDiscount / (1 + region.taxRate))
+      : money(afterDiscount * region.taxRate);
+    const total = region.taxIncluded ? afterDiscount : money(afterDiscount + salesTax);
 
     const order = await Order.create({
       orderNumber: await createOrderNumber(),
@@ -137,10 +149,15 @@ async function createOrder(req, res) {
       salesTax,
       total,
       promoCode: code,
+      region: region.code,
+      currency: region.currency,
+      taxIncluded: region.taxIncluded,
       type,
       table: tableId,
       pickupTime: type === 'Dine-in' ? null : pickupTime,
       deliveryAddress: type === 'Delivery' ? address : null,
+      contactPhone: phone || null,
+      paymentMethod: 'Cash',
       status: 'Pending',
       history: [{ status: 'Pending', at: new Date() }],
     });
@@ -168,6 +185,10 @@ async function getMyOrders(req, res) {
 async function getAllOrders(req, res) {
   try {
     const filter = req.query.status ? { status: req.query.status } : {};
+    // A3: the manager sees the orders of the country chosen in the app (older orders count as USA)
+    const region = regionFrom(req);
+    if (region.code === 'US') filter.region = { $in: ['US', null] };
+    else filter.region = region.code;
     const orders = await withDetails(Order.find(filter).sort({ createdAt: -1 }));
     res.status(200).json(orders);
   } catch (error) {
@@ -208,7 +229,9 @@ async function updateOrderStatus(req, res) {
 
     // A3 loyalty: a served order earns points for the customer (Served can never change again)
     if (status === 'Served') {
-      await User.findByIdAndUpdate(order.user, { $inc: { points: Math.floor(order.total * POINTS_PER_DOLLAR) } });
+      const orderRegion = REGIONS[order.region] || REGIONS.US;
+      const earned = Math.floor(order.total / orderRegion.pointsUnit); // e.g. 1 point per $1 or per Rs 100
+      await User.findByIdAndUpdate(order.user, { $inc: { points: earned } });
     }
     res.status(200).json(await withDetails(Order.findById(order._id)));
   } catch (error) {

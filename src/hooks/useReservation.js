@@ -38,6 +38,10 @@ import {
   getSlotStatuses,
   validateReservation,
 } from '../utils/reservationRules';
+import { currentRegion } from '../config/regions';
+
+// A3: the phone number is checked in the chosen country's format
+const validateBooking = (values) => validateReservation(values, new Date(), currentRegion().code);
 
 const DAYS_AHEAD = 14; // how many dates to offer
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -84,7 +88,7 @@ export default function useReservation() {
       phone: '',
       note: '',
     },
-    validateReservation,
+    validateBooking,
   );
 
   // ---------- Taken slots for the chosen date (from the server) ----------
@@ -158,7 +162,7 @@ export default function useReservation() {
 
   const selectTable = (tableId) => handleChange('tableId', tableId);
   const setName = (text) => handleChange('name', text);
-  const setPhone = (text) => handleChange('phone', formatPhone(text)); // auto "0300-1234567"
+  const setPhone = (text) => handleChange('phone', formatPhone(text, currentRegion().code)); // country format
   const setNote = (text) => handleChange('note', text);
 
   // ---------- Actions ----------

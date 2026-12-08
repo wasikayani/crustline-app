@@ -33,6 +33,11 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', app: 'crustline', time: new Date().toISOString() });
 });
 
+// A3: countries the demo supports (currency, tax label, points rule)
+app.get('/api/regions', (req, res) => {
+  res.json(Object.values(require('./config/regions').REGIONS));
+});
+
 // Q5: register and login
 app.use('/api/auth', require('./routes/authRoutes'));
 

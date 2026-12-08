@@ -14,7 +14,10 @@ const tables = require('./data/tables');
 
 async function seedData() {
   const createdUsers = await User.create(users); // runs the bcrypt password hook
-  const createdItems = await MenuItem.insertMany(menuItems);
+  const regionalPrices = require('./data/regionalPrices');
+  const createdItems = await MenuItem.insertMany(
+    menuItems.map((m) => ({ ...m, prices: regionalPrices[m.name] })),
+  );
   const createdTables = await Table.insertMany(tables);
 
   console.log(`Inserted ${createdUsers.length} users (passwords hashed)`);
@@ -49,9 +52,24 @@ async function seedData() {
   console.log(`Inserted ${createdBookings.length} demo reservations`);
 }
 
+// Give every dish its Pakistan and UK price if it does not have one yet
+async function addRegionalPrices() {
+  const prices = require('./data/regionalPrices');
+  const items = await MenuItem.find({ $or: [{ 'prices.PKR': { $exists: false } }, { 'prices.GBP': { $exists: false } }] });
+  for (const item of items) {
+    const p = prices[item.name];
+    if (!p) continue; // dishes added later by the manager use the estimate in config/regions.js
+    // eslint-disable-next-line no-await-in-loop
+    await MenuItem.updateOne({ _id: item._id }, { $set: { 'prices.PKR': p.PKR, 'prices.GBP': p.GBP } });
+  }
+}
+
 // Fill the database only if it has no menu yet (safe to call on every server start)
 async function seedIfEmpty() {
-  if ((await MenuItem.countDocuments()) > 0) return false;
+  if ((await MenuItem.countDocuments()) > 0) {
+    await addRegionalPrices();
+    return false;
+  }
   console.log('Empty database found - loading the demo data...');
   await seedData();
   return true;

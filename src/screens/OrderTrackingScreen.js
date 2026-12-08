@@ -29,7 +29,7 @@ import { ORDER_STATUSES, ORDER_TYPES, isFinalStatus, statusIndex } from '../redu
 import { radius, spacing } from '../theme/colors';
 
 const POLL_MS = 10000; // ask the server every 10 seconds
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatMoney } from '../config/regions'; // A3: money in the chosen country's currency
 const pad = (n) => String(n).padStart(2, '0');
 const formatTime = (ms, withSeconds = false) => {
   const d = new Date(ms);
@@ -215,6 +215,9 @@ export default function OrderTrackingScreen({ route, navigation }) {
               {order.deliveryAddress ? (
                 <Text style={styles.orderMeta}>To: {order.deliveryAddress}</Text>
               ) : null}
+              <Text style={styles.orderMeta}>
+                {order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
+              </Text>
             </View>
             <OrderStatusBadge status={status} />
           </View>
@@ -228,13 +231,13 @@ export default function OrderTrackingScreen({ route, navigation }) {
                 </Text>
                 {item.note ? <Text style={styles.itemNote}>“{item.note}”</Text> : null}
               </View>
-              <Text style={styles.itemPrice}>{formatPrice(item.price * item.quantity)}</Text>
+              <Text style={styles.itemPrice}>{formatMoney(item.price * item.quantity, order.region)}</Text>
             </View>
           ))}
 
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Grand total</Text>
-            <Text style={styles.totalValue}>{formatPrice(order.total)}</Text>
+            <Text style={styles.totalValue}>{formatMoney(order.total, order.region)}</Text>
           </View>
         </View>
 

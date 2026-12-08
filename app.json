@@ -25,7 +25,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.wasim.crustline",
-      "versionCode": 1
+      "versionCode": 1,
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -46,6 +49,9 @@
       "eas": {
         "projectId": "8773fa65-46dc-4476-85c0-9e3e780da1e8"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8773fa65-46dc-4476-85c0-9e3e780da1e8"
     }
   }
 }

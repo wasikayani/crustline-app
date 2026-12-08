@@ -22,6 +22,13 @@ export function setAuthToken(token) {
   authToken = token;
 }
 
+// A3: country chosen in the app (PK / US / GB). RegionContext sets it; the server
+// uses it for prices, tax and points.
+let regionCode = null;
+export function setRegionCode(code) {
+  regionCode = code;
+}
+
 // MongoDB calls the id "_id", but the app's components use "id".
 // This copies _id into id for one document or a list of documents.
 function addIds(data) {
@@ -51,6 +58,7 @@ async function send(path, { method = 'GET', body } = {}) {
   const BASE_URL = getBaseUrl();
   const headers = { 'Content-Type': 'application/json' }; // we always send and expect JSON
   if (authToken) headers.Authorization = `Bearer ${authToken}`; // checked by protect on the server
+  if (regionCode) headers['X-Region'] = regionCode;
 
   // AbortController lets us cancel the request if it takes too long
   const controller = new AbortController();

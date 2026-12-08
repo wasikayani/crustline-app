@@ -50,6 +50,7 @@ import { prefetchImages } from '../components/SmartImage';
 import useDebounce from '../hooks/useDebounce';
 import { categories } from '../data/categories';
 import useApi from '../hooks/useApi';
+import { currentRegion } from '../config/regions';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -289,7 +290,7 @@ export default function MenuScreen({ navigation }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.bannerTag}>LIMITED OFFER</Text>
           <Text style={styles.bannerTitle}>Order direct & earn points</Text>
-          <Text style={styles.bannerText}>1 point per $1 - 100 points = a FREE large pizza</Text>
+          <Text style={styles.bannerText}>{currentRegion().pointsText} - 100 points = a FREE large pizza</Text>
           <Text style={styles.bannerText}>
             Use code <Text style={styles.bannerCode}>FEAST20</Text> at checkout
           </Text>

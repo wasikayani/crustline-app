@@ -12,7 +12,7 @@ const reservationSchema = new mongoose.Schema(
     time: { type: String, required: true, match: [/^\d{2}:00$/, 'Time must be a full hour, e.g. 19:00'] },
     partySize: { type: Number, required: true, min: 1, max: 12 },
     name: { type: String, required: true, trim: true },
-    phone: { type: String, required: true, match: [/^03\d{2}-\d{7}$/, 'Phone must look like 0300-1234567'] },
+    phone: { type: String, required: true, match: [/^[+\d(][\d\s()-]{6,}$/, 'Please enter a valid phone number'] }, // A3: PK, US or UK format
     note: { type: String, default: '', trim: true },
     status: {
       type: String,

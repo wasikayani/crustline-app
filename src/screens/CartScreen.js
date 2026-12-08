@@ -34,7 +34,7 @@ import {
 } from '../reducers/cartReducer';
 import { radius, spacing } from '../theme/colors';
 
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatPrice } from '../config/regions'; // A3: money in the chosen country's currency
 
 export default function CartScreen({ navigation }) {
   const { state, dispatch } = useCart();

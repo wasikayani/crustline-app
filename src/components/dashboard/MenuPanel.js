@@ -29,7 +29,7 @@ import AddDishModal from './AddDishModal';
 import { createPanelStyles } from './OrdersPanel';
 import { radius } from '../../theme/colors';
 
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatPrice, currentRegion } from '../../config/regions'; // A3: chosen country's currency
 
 // Props come from DashboardScreen, which loads the menu with useApi('/api/menu')
 export default function MenuPanel({ menu, loading, error, onChanged }) {
@@ -75,7 +75,8 @@ export default function MenuPanel({ menu, loading, error, onChanged }) {
       Alert.alert('Invalid price', 'Enter a price greater than 0.');
       return;
     }
-    const ok = await saveChange(item, { price: Math.round(price) });
+    const decimals = currentRegion().decimals;
+    const ok = await saveChange(item, { price: Math.round(price * 10 ** decimals) / 10 ** decimals });
     if (ok) setEditingId(null);
   };
 
@@ -143,12 +144,12 @@ export default function MenuPanel({ menu, loading, error, onChanged }) {
 
               {isEditing ? (
                 <View style={styles.editRow}>
-                  <Text style={styles.rs}>Rs</Text>
+                  <Text style={styles.rs}>{currentRegion().symbol}</Text>
                   <TextInput
                     style={styles.priceInput}
                     value={priceText}
-                    onChangeText={(t) => setPriceText(t.replace(/[^0-9]/g, ''))}
-                    keyboardType="number-pad"
+                    onChangeText={(t) => setPriceText(t.replace(currentRegion().decimals ? /[^0-9.]/g : /[^0-9]/g, ''))}
+                    keyboardType={currentRegion().decimals ? 'decimal-pad' : 'number-pad'}
                     autoFocus
                     onSubmitEditing={() => savePrice(item)}
                     accessibilityLabel={`New price for ${item.name}`}

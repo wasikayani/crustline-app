@@ -15,6 +15,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { request } from '../api/client';
 import { useAuth } from './AuthContext';
+import { useRegion } from './RegionContext';
 
 const OrdersContext = createContext(null);
 
@@ -45,6 +46,10 @@ export function toAppOrder(o) {
     tableNumber: o.table?.number ?? null,
     pickupTime: o.pickupTime,
     deliveryAddress: o.deliveryAddress ?? null,
+    contactPhone: o.contactPhone ?? null,
+    paymentMethod: o.paymentMethod ?? 'Cash',
+    region: o.region ?? 'US', // A3: shows the bill in the currency it was paid in
+    taxIncluded: o.taxIncluded ?? false,
     status: o.status,
     timestamp: new Date(o.createdAt).getTime(),
     history: (o.history ?? []).map((h) => ({ status: h.status, at: new Date(h.at).getTime() })),
@@ -57,8 +62,12 @@ export function OrdersProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Which list this user may load (null = logged out)
-  const path = user ? (user.role === 'manager' ? '/api/orders' : '/api/orders/my') : null;
+  // Which list this user may load (null = logged out).
+  // A3: the "?c=" part changes with the country, so the list reloads for the new country
+  // (the server reads the country from the X-Region header; "c" itself is ignored).
+  const { code: regionCode } = useRegion();
+  const base = user ? (user.role === 'manager' ? '/api/orders' : '/api/orders/my') : null;
+  const path = base && regionCode ? `${base}?c=${regionCode}` : base;
   // Remembers the current path, so an old answer that arrives after logout is ignored
   const pathRef = useRef(path);
   pathRef.current = path;

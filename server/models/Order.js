@@ -41,10 +41,16 @@ const orderSchema = new mongoose.Schema(
     salesTax: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
     promoCode: { type: String, default: null },
+    region: { type: String, enum: ['US', 'GB', 'PK'], default: 'US' }, // country the order was placed in
+    currency: { type: String, default: 'USD' },
+    taxIncluded: { type: Boolean, default: false }, // true: salesTax is already inside the total (VAT)
     type: { type: String, enum: ['Dine-in', 'Pickup', 'Delivery'], required: true },
     table: { type: mongoose.Schema.Types.ObjectId, ref: 'Table', default: null }, // Dine-in only
     pickupTime: { type: String, default: null }, // Pickup / Delivery time
     deliveryAddress: { type: String, default: null, maxlength: 200 }, // Delivery only (A3)
+    contactPhone: { type: String, default: null, maxlength: 30 }, // so the shop or driver can call
+    // A3: cash on delivery / at the counter for now; online payment is "coming soon"
+    paymentMethod: { type: String, enum: ['Cash'], default: 'Cash' },
     status: {
       type: String,
       enum: ['Pending', 'Preparing', 'Ready', 'Served', 'Cancelled'],

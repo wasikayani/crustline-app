@@ -40,11 +40,13 @@ import { ORDER_TYPES } from '../reducers/ordersReducer';
 import useApi from '../hooks/useApi';
 import { useTheme } from '../context/ThemeContext';
 import { radius, spacing } from '../theme/colors';
-import { calculateBill, SERVICE_CHARGE_RATE, SALES_TAX_RATE } from '../utils/orderTotals';
+import { calculateBill } from '../utils/orderTotals';
+import { useRegion } from '../context/RegionContext';
+import { formatPhone } from '../config/regions';
 
 // Named rates and the pure calculation live in src/utils/orderTotals.js
 // (shared with Q10 and covered by Jest tests).
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatPrice } from '../config/regions'; // A3: money in the chosen country's currency
 
 // Pickup / Delivery time choices: minutes from now (rounded up to the next 5 minutes)
 const PICKUP_OPTIONS = [20, 30, 45, 60];
@@ -68,12 +70,14 @@ export default function OrderSummaryScreen({ navigation }) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const { items, promoCode, discountPercent } = state;
+  const { region } = useRegion(); // A3: currency, tax and phone format of the chosen country
 
   // Q10 checkout state
   const [orderType, setOrderType] = useState(ORDER_TYPES.TAKEAWAY); // A3: Pickup is the default
   const [tableId, setTableId] = useState(null);
   const [pickupTime, setPickupTime] = useState(null);
   const [address, setAddress] = useState(''); // A3: Delivery address
+  const [phone, setPhone] = useState(''); // A3: so the driver can call
   const [checkoutError, setCheckoutError] = useState(null);
   const [placedOrder, setPlacedOrder] = useState(null); // { id, code } after the server saved it
   const [isPlacing, setIsPlacing] = useState(false);
@@ -82,7 +86,7 @@ export default function OrderSummaryScreen({ navigation }) {
 
   // useMemo: recalculate ONLY when items or discountPercent change.
   // A2 Q7: calculateBill rounds like the server, so this preview = the saved bill.
-  const totals = useMemo(() => calculateBill(items, discountPercent), [items, discountPercent]);
+  const totals = useMemo(() => calculateBill(items, discountPercent, region), [items, discountPercent, region]);
 
   // Tables that already have an active dine-in order are shown as "In use" (from the server)
   const busyTableIds = useMemo(() => tables.filter((t) => t.inUse).map((t) => t.id), [tables]);
@@ -101,6 +105,10 @@ export default function OrderSummaryScreen({ navigation }) {
       setCheckoutError('Please enter your delivery address.');
       return;
     }
+    if (orderType === ORDER_TYPES.DELIVERY && !region.phoneRegex.test(phone)) {
+      setCheckoutError(`Please enter a phone number like ${region.phoneExample}.`);
+      return;
+    }
     if (orderType !== ORDER_TYPES.DINE_IN && !pickupTime) {
       setCheckoutError(orderType === ORDER_TYPES.DELIVERY ? 'Please choose a delivery time.' : 'Please choose a pickup time.');
       return;
@@ -115,6 +123,8 @@ export default function OrderSummaryScreen({ navigation }) {
         table: orderType === ORDER_TYPES.DINE_IN ? tableId : null,
         pickupTime: orderType !== ORDER_TYPES.DINE_IN ? pickupTime : null,
         deliveryAddress: orderType === ORDER_TYPES.DELIVERY ? address.trim() : null,
+        contactPhone: orderType === ORDER_TYPES.DELIVERY ? phone : null,
+        paymentMethod: 'Cash',
         promoCode,
       });
       setPlacedOrder({ id: order.id, code: order.code }); // shows the success popup
@@ -166,11 +176,11 @@ export default function OrderSummaryScreen({ navigation }) {
           },
         ]
       : []),
-    {
-      label: `Service charge (${SERVICE_CHARGE_RATE * 100}%)`,
-      value: formatPrice(totals.serviceCharge),
-    },
-    { label: `Sales tax (${SALES_TAX_RATE * 100}%)`, value: formatPrice(totals.salesTax) },
+    ...(orderType === ORDER_TYPES.DELIVERY ? [{ label: 'Delivery', value: 'Free' }] : []),
+    // A3: USA adds sales tax; UK shows the VAT already inside the prices; Pakistan: none
+    ...(region.taxRate > 0
+      ? [{ label: region.taxLabel, value: formatPrice(totals.salesTax), muted: region.taxIncluded }]
+      : []),
   ];
 
   return (
@@ -280,6 +290,19 @@ export default function OrderSummaryScreen({ navigation }) {
                     maxLength={200}
                     accessibilityLabel="Delivery address"
                   />
+                  <Text style={styles.pickLabel}>Phone number (for the driver)</Text>
+                  <TextInput
+                    style={styles.addressInput}
+                    value={phone}
+                    onChangeText={(t) => {
+                      setPhone(formatPhone(t, region.code));
+                      setCheckoutError(null);
+                    }}
+                    placeholder={region.phoneExample}
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="phone-pad"
+                    accessibilityLabel="Phone number"
+                  />
                 </>
               ) : null}
               <Text style={styles.pickLabel}>
@@ -318,13 +341,33 @@ export default function OrderSummaryScreen({ navigation }) {
           ) : null}
         </View>
 
+        {/* A3: payment method */}
+        <Text style={styles.sectionTitle}>Payment</Text>
+        <View style={styles.card}>
+          <View style={styles.payRow}>
+            <Ionicons name="radio-button-on" size={20} color={colors.primaryText} />
+            <Ionicons name="cash-outline" size={20} color={colors.text} />
+            <Text style={styles.payLabel}>
+              {orderType === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
+            </Text>
+          </View>
+          <View style={[styles.payRow, styles.payDisabled]} accessibilityState={{ disabled: true }}>
+            <Ionicons name="radio-button-off" size={20} color={colors.textMuted} />
+            <Ionicons name="card-outline" size={20} color={colors.textMuted} />
+            <Text style={[styles.payLabel, { color: colors.textMuted }]}>Card / online payment</Text>
+            <Text style={styles.soonTag}>Coming soon</Text>
+          </View>
+        </View>
+
         {/* Bill */}
         <Text style={styles.sectionTitle}>Bill details</Text>
         <View style={styles.card}>
           {rows.map((r) => (
             <View key={r.label} style={styles.billRow}>
               <Text style={styles.billLabel}>{r.label}</Text>
-              <Text style={[styles.billValue, r.color && { color: r.color }]}>{r.value}</Text>
+              <Text style={[styles.billValue, r.color && { color: r.color }, r.muted && { color: colors.textMuted }]}>
+                {r.value}
+              </Text>
             </View>
           ))}
           <View style={[styles.billRow, styles.grandRow]}>
@@ -336,7 +379,9 @@ export default function OrderSummaryScreen({ navigation }) {
         <View style={styles.infoBox}>
           <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} />
           <Text style={styles.infoText}>
-            Service charge and tax are calculated on the amount after your promo discount. The final bill is calculated by the server from the current menu prices.
+            {region.taxIncluded
+              ? `Prices include tax. The final bill is worked out by the restaurant from the current menu prices.`
+              : `Sales tax is added after your promo discount. The final bill is worked out by the restaurant from the current menu prices.`}
           </Text>
         </View>
       </ScrollView>
@@ -375,6 +420,19 @@ export default function OrderSummaryScreen({ navigation }) {
 
 const createStyles = (colors) =>
   StyleSheet.create({
+    payRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, minHeight: 44 },
+    payDisabled: { opacity: 0.7 },
+    payLabel: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+    soonTag: {
+      fontSize: 11,
+      fontWeight: '800',
+      color: colors.primaryText,
+      backgroundColor: colors.primarySoft,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+      overflow: 'hidden',
+    },
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: spacing.md, paddingBottom: 30 },
     sectionTitle: {

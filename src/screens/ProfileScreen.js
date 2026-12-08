@@ -10,6 +10,9 @@ import { useCallback } from 'react';
 import { View, Text, ScrollView, Switch, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import useApi from '../hooks/useApi';
+import { useRegion } from '../context/RegionContext';
+import { CountryList } from './CountryScreen';
+import { REGIONS } from '../config/regions';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +26,7 @@ export default function ProfileScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = createStyles(colors);
   const isManager = user?.role === 'manager';
+  const { code: regionCode, region, chooseRegion } = useRegion(); // A3
 
   // A3 loyalty: points come from the server (1 point per $1 of served orders)
   const REWARD_AT = 100; // 100 points = a free large pizza
@@ -88,7 +92,7 @@ export default function ProfileScreen() {
           <Text style={styles.loyaltyText}>
             {rewardReady
               ? 'Free large pizza unlocked! Show this screen when you pick up your next order.'
-              : `${REWARD_AT - points} points to a FREE large pizza · 1 point for every $1`}
+              : `${REWARD_AT - points} points to a FREE large pizza · ${region.pointsText}`}
           </Text>
         </View>
       )}
@@ -108,6 +112,19 @@ export default function ProfileScreen() {
           </View>
         ))}
       </View>
+
+      {/* A3: country (currency, prices, tax) */}
+      <Text style={styles.sectionTitle}>Country</Text>
+      <CountryList
+        selected={regionCode}
+        onSelect={(code) => {
+          if (code === regionCode) return;
+          Alert.alert(`Switch to ${REGIONS[code].name}?`, 'Prices change to the new currency and your cart is emptied.', [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Switch', onPress: () => chooseRegion(code) },
+          ]);
+        }}
+      />
 
       {/* Appearance */}
       <Text style={styles.sectionTitle}>Appearance</Text>

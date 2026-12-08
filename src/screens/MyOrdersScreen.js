@@ -17,7 +17,7 @@ import OrderStatusBadge from '../components/OrderStatusBadge';
 import { ORDER_TYPES, isFinalStatus } from '../reducers/ordersReducer';
 import { radius, spacing } from '../theme/colors';
 
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatMoney } from '../config/regions'; // A3: money in the chosen country's currency
 const formatDateTime = (ms) => {
   const d = new Date(ms);
   const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -96,7 +96,7 @@ export default function MyOrdersScreen({ navigation }) {
         <View style={{ flex: 1 }}>
           <View style={styles.cardTop}>
             <Text style={styles.cardTitle}>Order {item.code}</Text>
-            <Text style={styles.cardTotal}>{formatPrice(item.total)}</Text>
+            <Text style={styles.cardTotal}>{formatMoney(item.total, item.region)}</Text>
           </View>
           <Text style={styles.cardMeta}>
             {formatDateTime(item.timestamp)} ·{' '}

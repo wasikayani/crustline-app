@@ -13,8 +13,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { request } from '../api/client';
+import { useRegion } from '../context/RegionContext';
 
 export default function useApi(path) {
+  const { code: regionCode } = useRegion(); // A3: reload when the country changes (new prices)
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -42,7 +44,8 @@ export default function useApi(path) {
         if (isMounted.current && !silent) setLoading(false);
       }
     },
-    [path],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [path, regionCode],
   );
 
   // Load once when the screen mounts (refetch only changes if the path changes)

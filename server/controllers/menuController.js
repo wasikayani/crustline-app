@@ -12,6 +12,26 @@
 
 const mongoose = require('mongoose');
 const MenuItem = require('../models/MenuItem');
+const { regionFrom, priceFor, roundMoney } = require('../config/regions');
+
+// A3: send each dish with the price of the chosen country (X-Region header)
+function forRegion(item, region) {
+  const obj = item.toObject();
+  return { ...obj, price: priceFor(obj, region), currency: region.currency };
+}
+
+// A3: a price the manager types is in the chosen country's currency.
+// USA writes "price"; Pakistan/UK write "prices.PKR" / "prices.GBP".
+function priceUpdate(body, region) {
+  const update = { ...body };
+  delete update.prices;
+  delete update.currency;
+  if (update.price === undefined || region.currency === 'USD') return update;
+  const local = Number(update.price);
+  delete update.price;
+  update[`prices.${region.currency}`] = roundMoney(local, region);
+  return update;
+}
 
 // Helper: is this text a valid MongoDB ObjectId (24 hex characters)?
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -38,7 +58,8 @@ async function getMenu(req, res) {
 
     // _id order = the order the dishes were added (same as the A1 menu: Starters first)
     const items = await MenuItem.find(filter).sort({ _id: 1 });
-    res.status(200).json(items);
+    const region = regionFrom(req);
+    res.status(200).json(items.map((i) => forRegion(i, region)));
   } catch (error) {
     res.status(500).json({ message: 'Could not load the menu', error: error.message });
   }
@@ -53,7 +74,7 @@ async function getMenuItem(req, res) {
     const item = await MenuItem.findById(id);
     if (!item) return res.status(404).json({ message: 'Menu item not found' });
 
-    res.status(200).json(item);
+    res.status(200).json(forRegion(item, regionFrom(req)));
   } catch (error) {
     res.status(500).json({ message: 'Could not load the menu item', error: error.message });
   }
@@ -62,8 +83,18 @@ async function getMenuItem(req, res) {
 // POST /api/menu  -> create a new item (body = JSON of the item)
 async function createMenuItem(req, res) {
   try {
-    const item = await MenuItem.create(req.body); // schema rules (required, min, enum) run here
-    res.status(201).json(item);
+    // A3: a new dish priced in Pakistan/UK also gets an estimated USD price (the required field)
+    const region = regionFrom(req);
+    const body = { ...req.body };
+    delete body.prices;
+    if (region.currency !== 'USD' && body.price !== undefined) {
+      const local = roundMoney(Number(body.price), region);
+      const rate = region.currency === 'PKR' ? 140 : 0.8;
+      body.prices = { [region.currency]: local };
+      body.price = Math.round((local / rate) * 100) / 100;
+    }
+    const item = await MenuItem.create(body); // schema rules (required, min, enum) run here
+    res.status(201).json(forRegion(item, region));
   } catch (error) {
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: validationMessage(error) });
@@ -78,13 +109,14 @@ async function updateMenuItem(req, res) {
     const { id } = req.params;
     if (!isValidId(id)) return res.status(400).json({ message: 'Invalid menu item id' });
 
-    const item = await MenuItem.findByIdAndUpdate(id, req.body, {
+    const region = regionFrom(req);
+    const item = await MenuItem.findByIdAndUpdate(id, priceUpdate(req.body, region), {
       returnDocument: 'after', // send back the item AFTER the update
       runValidators: true, // apply the schema rules on update too (e.g. price >= 0)
     });
     if (!item) return res.status(404).json({ message: 'Menu item not found' });
 
-    res.status(200).json(item);
+    res.status(200).json(forRegion(item, region));
   } catch (error) {
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: validationMessage(error) });

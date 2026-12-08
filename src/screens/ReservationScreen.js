@@ -17,6 +17,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import FormInput from '../components/FormInput';
+import { currentRegion } from '../config/regions';
 import SuccessModal, { SUCCESS_DURATION } from '../components/SuccessModal';
 import useReservation, { formatDateLabel } from '../hooks/useReservation';
 import { useTheme } from '../context/ThemeContext';
@@ -251,11 +252,11 @@ export default function ReservationScreen({ navigation }) {
         />
         <FormInput
           icon="call-outline"
-          placeholder="0300-1234567"
+          placeholder={currentRegion().phoneExample}
           keyboardType="phone-pad"
           value={values.phone}
           onChangeText={booking.setPhone}
-          maxLength={12}
+          maxLength={14}
           error={errors.phone}
         />
         <FormInput

@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { RegionProvider, useRegion } from './src/context/RegionContext';
 import { ReservationProvider } from './src/context/ReservationContext';
 import { OrdersProvider } from './src/context/OrdersContext';
 import AppNavigator from './src/navigation/AppNavigator';
@@ -21,7 +22,8 @@ import './src/api/server'; // starts looking for the server on this Wi-Fi right 
 // Inside the providers, so it can check that the saved login has been read
 function AppContent() {
   const { isHydrated: authReady } = useAuth();
-  const isReady = authReady;
+  const { isHydrated: regionReady } = useRegion();
+  const isReady = authReady && regionReady;
 
   // Animated Crustline launch screen = loading screen while the saved login loads
   const [showSplash, setShowSplash] = useState(true);
@@ -39,13 +41,15 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AuthProvider>
-          <ReservationProvider>
-            <OrdersProvider>
-              <AppContent />
-            </OrdersProvider>
-          </ReservationProvider>
-        </AuthProvider>
+        <RegionProvider>
+          <AuthProvider>
+            <ReservationProvider>
+              <OrdersProvider>
+                <AppContent />
+              </OrdersProvider>
+            </ReservationProvider>
+          </AuthProvider>
+        </RegionProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -5,7 +5,9 @@
 export const MIN_PARTY = 1;
 export const MAX_PARTY = 12;
 export const MIN_HOURS_AHEAD = 1;
-export const PHONE_REGEX = /^03\d{2}-\d{7}$/; // Pakistani mobile: 03XX-XXXXXXX
+import { REGIONS, formatPhone as formatRegionPhone } from '../config/regions';
+
+export const PHONE_REGEX = /^03\d{2}-\d{7}$/; // Pakistani mobile: 03XX-XXXXXXX (default)
 
 // Statuses that free the table again
 const INACTIVE = ['Cancelled', 'Declined'];
@@ -59,14 +61,13 @@ export function getSlotStatuses(tables, reservations, dateKey, partySize, slots,
 
 // ---------- Phone formatting ----------
 // Keeps digits only and inserts the dash: "03001234567" -> "0300-1234567"
-export const formatPhone = (text) => {
-  const digits = text.replace(/\D/g, '').slice(0, 11);
-  return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
-};
+// A3: other countries use their own format (src/config/regions.js)
+export const formatPhone = (text, regionCode = 'PK') => formatRegionPhone(text, regionCode);
 
 // ---------- Validation ----------
 // Returns an errors object (empty = valid). Used by useForm inside useReservation.
-export function validateReservation(values, now = new Date()) {
+export function validateReservation(values, now = new Date(), regionCode = 'PK') {
+  const region = REGIONS[regionCode] || REGIONS.PK;
   const e = {};
   const todayKey = toDateKey(now);
 
@@ -87,8 +88,10 @@ export function validateReservation(values, now = new Date()) {
 
   if (!values.name || values.name.trim().length < 3) e.name = 'Please enter your name.';
 
-  if (!PHONE_REGEX.test(values.phone || '')) {
-    e.phone = 'Enter a Pakistani mobile number like 0300-1234567.';
+  if (!region.phoneRegex.test(values.phone || '')) {
+    e.phone = regionCode === 'PK'
+      ? 'Enter a Pakistani mobile number like 0300-1234567.'
+      : `Enter a phone number like ${region.phoneExample}.`;
   }
   return e;
 }

@@ -32,8 +32,8 @@ const TABS = [
   { id: 'menu', label: 'Menu', icon: 'restaurant-outline' },
 ];
 
-const formatShort = (value) =>
-  value >= 1000 ? `$${(value / 1000).toFixed(1)}k` : `$${Number(value).toFixed(0)}`;
+import { formatShortMoney, currentRegion } from '../config/regions';
+const formatShort = (value) => formatShortMoney(value, currentRegion()); // A3: chosen country
 
 export default function DashboardScreen() {
   const { user } = useAuth();

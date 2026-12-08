@@ -21,6 +21,7 @@ import useForm from '../../hooks/useForm';
 import { useTheme } from '../../context/ThemeContext';
 import { categories, DEFAULT_IMAGES } from '../../data/categories';
 import { radius, spacing } from '../../theme/colors';
+import { currentRegion } from '../../config/regions'; // A3
 
 const EMPTY_DISH = { name: '', description: '', price: '', category: 'Pizzas', image: '' };
 const CATEGORY_IDS = categories.map((c) => (typeof c === 'string' ? c : c.id)).filter((c) => c !== 'All');
@@ -57,7 +58,7 @@ export default function AddDishModal({ visible, onClose, onSave }) {
       onSave({
         name: valid.name.trim(),
         description: valid.description.trim(),
-        price: Math.round(Number(valid.price)),
+        price: Math.round(Number(valid.price) * 10 ** currentRegion().decimals) / 10 ** currentRegion().decimals,
         category: valid.category,
         image: valid.image.trim() || defaultImageFor(valid.category),
         isSpecial,
@@ -98,10 +99,10 @@ export default function AddDishModal({ visible, onClose, onSave }) {
             />
             <FormInput
               icon="pricetag-outline"
-              placeholder="Price in Rs, e.g. 950"
+              placeholder={`Price in ${currentRegion().currency}, e.g. ${currentRegion().decimals ? '14.99' : '1,899'}`}
               keyboardType="number-pad"
               value={values.price}
-              onChangeText={(t) => handleChange('price', t.replace(/[^0-9]/g, ''))}
+              onChangeText={(t) => handleChange('price', t.replace(currentRegion().decimals ? /[^0-9.]/g : /[^0-9]/g, ''))}
               error={errors.price}
             />
             <FormInput

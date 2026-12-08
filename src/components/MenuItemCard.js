@@ -20,7 +20,7 @@ import { radius, spacing } from '../theme/colors';
 // every card re-renders when any heart is tapped.
 export const ENABLE_MEMO = true;
 
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatPrice } from '../config/regions'; // A3: money in the chosen country's currency
 
 function MenuItemCard({ item, quantity, isFavorite, onAdd, onToggleFavorite }) {
   const { colors } = useTheme();

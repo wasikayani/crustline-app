@@ -7,7 +7,7 @@
 // customer's tracking screen picks up the change on its next 10-second poll.
 
 import { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Linking, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useOrders } from '../../context/OrdersContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -19,7 +19,7 @@ const CANCELLABLE = ['Pending']; // A2 Q7: same rule as the server
 const NEXT_LABEL = { Preparing: 'Start preparing', Ready: 'Mark ready', Served: 'Mark served' };
 const FILTERS = ['Active', 'Completed', 'All'];
 
-const formatPrice = (value) => `$${Number(value).toFixed(2)}`;
+import { formatMoney } from '../../config/regions'; // A3: money in the chosen country's currency
 const timeOf = (ms) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -109,7 +109,7 @@ export default function OrdersPanel() {
                     ? `Dine-in · Table ${order.tableNumber}`
                     : `${order.type === ORDER_TYPES.DELIVERY ? 'Delivery' : 'Pickup'} · ${order.pickupTime}`}
                 </Text>
-                <Text style={styles.total}>{formatPrice(order.total)}</Text>
+                <Text style={styles.total}>{formatMoney(order.total, order.region)}</Text>
               </View>
 
               {order.deliveryAddress ? (
@@ -118,6 +118,27 @@ export default function OrdersPanel() {
                   <Text style={styles.addressText} selectable>{order.deliveryAddress}</Text>
                 </View>
               ) : null}
+              {order.contactPhone ? (
+                <TouchableOpacity
+                  style={styles.addressRow}
+                  onPress={() => Linking.openURL(`tel:${order.contactPhone.replace(/[^\d+]/g, '')}`)}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Call ${order.customerName}`}
+                >
+                  <Ionicons name="call-outline" size={15} color={colors.primaryText} />
+                  <Text style={[styles.addressText, { color: colors.primaryText, fontWeight: '700' }]}>
+                    {order.contactPhone}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+              <View style={styles.addressRow}>
+                <Ionicons name="cash-outline" size={15} color={colors.primaryText} />
+                <Text style={styles.addressText}>
+                  {order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
+                  {' · '}
+                  {formatMoney(order.total, order.region)} to collect
+                </Text>
+              </View>
 
               {order.items.map((i) => (
                 <Text key={i.id} style={styles.item}>

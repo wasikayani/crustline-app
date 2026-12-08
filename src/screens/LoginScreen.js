@@ -56,6 +56,7 @@ import SuccessModal, { SUCCESS_DURATION } from '../components/SuccessModal';
 import { request } from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useRegion } from '../context/RegionContext';
 import useForm from '../hooks/useForm';
 import { radius, spacing } from '../theme/colors';
 
@@ -78,6 +79,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PASSWORD_REGEX = /^(?=.*\d).{8,}$/;
 
 export default function LoginScreen() {
+  const { region, chooseRegion } = useRegion(); // A3: country picked on the first screen
   const { login } = useAuth();
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -242,6 +244,16 @@ export default function LoginScreen() {
               </View>
               <Text style={styles.brand}>Crustline</Text>
               <Text style={styles.tagline}>Order ahead. Skip the queue.</Text>
+              <TouchableOpacity
+                style={styles.countryChip}
+                onPress={() => chooseRegion(null)}
+                accessibilityRole="button"
+                accessibilityLabel={`Country: ${region?.name}. Tap to change`}
+              >
+                <Text style={styles.countryChipText}>
+                  {region?.flag} {region?.name} · Change
+                </Text>
+              </TouchableOpacity>
             </Animated.View>
           </View>
         </ImageBackground>
@@ -379,6 +391,16 @@ export default function LoginScreen() {
 
 const createStyles = (colors) =>
   StyleSheet.create({
+    countryChip: {
+      marginTop: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+      borderRadius: 999,
+      backgroundColor: 'rgba(255,255,255,0.18)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.35)',
+    },
+    countryChipText: { color: '#fff', fontWeight: '700', fontSize: 13 },
     flex: { flex: 1, backgroundColor: colors.background },
     scroll: { flexGrow: 1 },
     hero: { height: 280, backgroundColor: colors.primaryDark },

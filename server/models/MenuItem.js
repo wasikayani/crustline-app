@@ -7,7 +7,12 @@ const menuItemSchema = new mongoose.Schema(
   {
     name: { type: String, required: [true, 'Name is required'], trim: true },
     description: { type: String, default: '', trim: true },
-    price: { type: Number, required: [true, 'Price is required'], min: [0, 'Price cannot be negative'] },
+    price: { type: Number, required: [true, 'Price is required'], min: [0, 'Price cannot be negative'] }, // USD
+    // Prices in other countries (A3 demo: Pakistan and UK). Missing ones are estimated from USD.
+    prices: {
+      PKR: { type: Number, min: 0 },
+      GBP: { type: Number, min: 0 },
+    },
     category: {
       type: String,
       required: [true, 'Category is required'],
