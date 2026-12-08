@@ -119,7 +119,7 @@ async function createOrder(req, res) {
     }
     const phone = typeof req.body.contactPhone === 'string' ? req.body.contactPhone.trim() : '';
     // (older app builds send no country and no phone, so only newer ones must include it)
-    if (type === 'Delivery' && req.get('X-Region') && !/^[+\d][\d\s()-]{6,}$/.test(phone)) {
+    if (type === 'Delivery' && req.get('X-Region') && !/^[+\d(][\d\s()-]{6,}$/.test(phone)) {
       return res.status(400).json({ message: 'Please enter a phone number for the driver' });
     }
     if (req.body.paymentMethod && req.body.paymentMethod !== 'Cash') {
