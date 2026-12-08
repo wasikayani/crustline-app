@@ -11,14 +11,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://crustline-api.onrender.com">
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
 <main class="wrap" style="padding-top:44px;padding-bottom:80px">
   <div id="page"></div>
 </main>
 
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/app.js?v=3"></script>
 <script>
 renderChrome('account');
 let tab = 'login', error = '';
@@ -30,7 +30,7 @@ function signedOut() {
     <div style="flex:1 1 380px;min-width:0">
       <p class="eyebrow">Crust Club</p>
       <h1 style="font-size:clamp(36px,5vw,52px);line-height:1.05">Earn a free pizza just by ordering direct.</h1>
-      <ol class="steps" style="color:var(--ink)"><li><b>1</b>Create a free account</li><li><b>2</b>Earn 1 point for every $1</li><li><b>3</b>100 points = a free large pizza</li></ol>
+      <ol class="steps" style="color:var(--ink)"><li><b>1</b>Create a free account</li><li><b>2</b><span data-points-text>Earn 1 point for every $1</span></li><li><b>3</b>100 points = a free large pizza</li></ol>
     </div>
     <div class="panel" style="flex:1 1 380px;min-width:0;max-width:480px">
       <div class="tabs" role="tablist"><button role="tab" aria-selected="${login}" data-tab="login">Sign in</button><button role="tab" aria-selected="${!login}" data-tab="signup">Create account</button></div>
@@ -79,7 +79,7 @@ async function signedIn() {
               <div style="font-size:14px;margin-top:2px">${o.items.map((i) => `${i.quantity}× ${esc(i.name)}`).join(', ')}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-              <strong>${money(o.total)}</strong>
+              <strong>${money(o.total, o.region)}</strong>
               ${['Served', 'Cancelled'].includes(o.status) ? `<button class="btn btn-outline" style="min-height:44px" data-reorder="${o._id}">Reorder</button>` : `<a class="btn btn-primary" style="min-height:44px" href="track.html?id=${o._id}">Track order</a>`}
             </div>
           </li>`).join('')}</ul>` : '<p class="empty">No orders yet. <a href="menu.html">Order your first pizza</a>.</p>'}

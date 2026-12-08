@@ -1,13 +1,36 @@
 // Crustline website - shared code (API, login, cart, header, footer)
 const API = 'https://crustline-api.onrender.com';
-const TAX_RATE = 0.0675;
 const PROMOS = { WELCOME10: 10, FEAST20: 20 };
 const SHOP = { phone: '(330) 555-0148', address: '120 South Main Street, Akron, OH 44308' };
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (n) => '$' + Number(n || 0).toFixed(2);
-const round2 = (n) => Math.round(n * 100) / 100;
+// ---------- Country (same rules as the app and server) ----------
+const REGIONS = {
+  PK: { code: 'PK', name: 'Pakistan', flag: '🇵🇰', currency: 'PKR', symbol: 'Rs', decimals: 0, taxRate: 0, taxIncluded: true, taxLabel: 'Prices include tax', pointsUnit: 100, pointsText: '1 point for every Rs 100', phoneExample: '0300-1234567' },
+  US: { code: 'US', name: 'United States', flag: '🇺🇸', currency: 'USD', symbol: '$', decimals: 2, taxRate: 0.0675, taxIncluded: false, taxLabel: 'Sales tax (6.75%)', pointsUnit: 1, pointsText: '1 point for every $1', phoneExample: '(330) 555-0148' },
+  GB: { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', symbol: '£', decimals: 2, taxRate: 0.2, taxIncluded: true, taxLabel: 'Includes VAT (20%)', pointsUnit: 1, pointsText: '1 point for every £1', phoneExample: '07700 900123' },
+};
+const Region = {
+  code: () => (REGIONS[localStorage.getItem('cl_region')] ? localStorage.getItem('cl_region') : 'US'),
+  get: () => REGIONS[Region.code()],
+  set(code) {
+    if (!REGIONS[code] || code === Region.code()) return;
+    localStorage.setItem('cl_region', code);
+    localStorage.removeItem('cl_cart'); // prices differ between countries
+    location.reload();
+  },
+};
+const withCommas = (t) => t.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function money(n, code) {
+  const r = REGIONS[code] || Region.get();
+  const v = Number(n || 0);
+  if (r.decimals === 0) return `${r.symbol} ${withCommas(String(Math.round(v)))}`;
+  const [w, c] = v.toFixed(2).split('.');
+  return `${r.symbol}${withCommas(w)}.${c}`;
+}
+const roundMoney = (n) => { const f = 10 ** Region.get().decimals; return Math.round(n * f) / f; };
+const round2 = roundMoney;
 
 // Ask the image service for the size we actually show
 function sized(url, w, h) {
@@ -19,7 +42,7 @@ function sized(url, w, h) {
 
 // ---------- API ----------
 async function api(path, { method = 'GET', body, auth = false } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'X-Region': Region.code() };
   if (auth) {
     const t = Auth.token();
     if (t) headers.Authorization = 'Bearer ' + t;
@@ -75,13 +98,16 @@ const Cart = {
   clear() { Cart.save([]); },
 };
 
-// Same bill steps as the server: subtotal -> discount -> 6.75% tax
+// Same bill steps as the server: subtotal -> discount -> tax for the chosen country
+// (USA adds sales tax; UK VAT is inside the price; Pakistan prices include tax)
 function bill(subtotal, promo) {
+  const r = Region.get();
   const pct = PROMOS[String(promo || '').trim().toUpperCase()] || 0;
   const discount = round2((subtotal * pct) / 100);
   const after = round2(subtotal - discount);
-  const tax = round2(after * TAX_RATE);
-  return { subtotal, discount, tax, total: round2(after + tax), points: Math.floor(after + tax) };
+  const tax = r.taxIncluded ? round2(after - after / (1 + r.taxRate)) : round2(after * r.taxRate);
+  const total = r.taxIncluded ? after : round2(after + tax);
+  return { subtotal, discount, tax, total, points: Math.floor(total / r.pointsUnit) };
 }
 
 // ---------- Toast ----------
@@ -116,11 +142,20 @@ function renderChrome(active) {
         ${link('index.html#visit', 'Visit us', 'visit')}
       </nav>
       <div class="header-actions">
+        <label class="sr-only" for="region">Country</label>
+        <select id="region" class="region-select" aria-label="Country and currency">
+          ${Object.values(REGIONS).map((r) => `<option value="${r.code}"${r.code === Region.code() ? ' selected' : ''}>${r.flag} ${r.currency}</option>`).join('')}
+        </select>
         <a class="btn btn-ghost" href="account.html">${user ? esc(user.name.split(' ')[0]) : 'Sign in'}</a>
         <a class="btn btn-primary" href="checkout.html" aria-label="Cart">Cart <span class="cart-count" id="cart-count">0</span></a>
       </div>
     </div>`;
   document.body.prepend(header);
+  $('#region').addEventListener('change', (e) => {
+    if (Cart.count() && !confirm('Switch country? Prices change and your cart will be emptied.')) { e.target.value = Region.code(); return; }
+    Region.set(e.target.value);
+  });
+  document.querySelectorAll('[data-points-text]').forEach((el) => { el.textContent = 'Earn ' + Region.get().pointsText; });
 
   const footer = document.createElement('footer');
   footer.className = 'site-footer';

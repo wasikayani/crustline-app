@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://crustline-api.onrender.com">
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
 <main class="wrap" style="padding-top:40px;padding-bottom:80px">
@@ -19,10 +19,10 @@
   <div id="page"></div>
 </main>
 
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/app.js?v=3"></script>
 <script>
 renderChrome('checkout');
-const S = { type: 'Pickup', time: null, table: null, address: '', promo: '', tables: [], error: '', placing: false, authTab: 'login' };
+const S = { type: 'Pickup', time: null, table: null, address: '', phone: '', promo: '', tables: [], error: '', placing: false, authTab: 'login' };
 const pad = (n) => String(n).padStart(2, '0');
 function times() {
   const base = new Date(); base.setSeconds(0, 0); base.setMinutes(Math.ceil(base.getMinutes() / 5) * 5);
@@ -63,13 +63,18 @@ function render() {
       </fieldset>
       ${S.type === 'Delivery' ? `<fieldset><legend>Delivery address</legend>
         <label class="lbl" for="addr">Street, apartment, city</label>
-        <input class="field" id="addr" value="${esc(S.address)}" placeholder="e.g. 418 Elm Avenue, Apt 2, Akron" autocomplete="street-address" maxlength="200"></fieldset>` : ''}
+        <input class="field" id="addr" value="${esc(S.address)}" placeholder="Street, apartment, city" autocomplete="street-address" maxlength="200">
+        <label class="lbl" for="phone" style="margin-top:14px">Phone number (for the driver)</label>
+        <input class="field" id="phone" type="tel" value="${esc(S.phone)}" placeholder="${Region.get().phoneExample}" autocomplete="tel" maxlength="20"></fieldset>` : ''}
       ${needTime ? `<fieldset><legend>${S.type === 'Delivery' ? 'Delivery time' : 'Pickup time'}</legend>
         <div class="chips">${TIMES.map((t) => `<button type="button" class="chip" aria-pressed="${S.time === t.hhmm}" data-time="${t.hhmm}">${t.label} <small>· in ${t.m} min</small></button>`).join('')}</div></fieldset>` : `
         <fieldset><legend>Choose your table</legend>
         <div class="chips">${S.tables.length ? S.tables.map((t) => `<button type="button" class="chip" aria-pressed="${S.table === t._id}" data-table="${t._id}" ${t.inUse ? 'disabled' : ''}>Table ${t.number} <small>· ${t.inUse ? 'in use' : t.seats + ' seats'}</small></button>`).join('') : '<span class="muted">Loading tables…</span>'}</div></fieldset>`}
       <fieldset><legend>Payment</legend>
-        <p style="margin:0" class="muted">${S.type === 'Delivery' ? 'Pay by cash or card at the door.' : 'Pay at the counter when you collect.'} Online payment is coming soon.</p>
+        <div class="choice-grid" style="grid-template-columns:1fr 1fr">
+          <div class="choice" aria-pressed="true">${S.type === 'Delivery' ? 'Cash on delivery' : 'Pay at the counter'}<small>Selected</small></div>
+          <div class="choice" aria-disabled="true" style="opacity:.6;cursor:not-allowed">Card / online<small>Coming soon</small></div>
+        </div>
       </fieldset>
     </div>
 
@@ -90,7 +95,7 @@ function render() {
           <div><dt>Subtotal</dt><dd>${money(b.subtotal)}</dd></div>
           ${b.discount ? `<div><dt>Discount (${esc(S.promo.toUpperCase())})</dt><dd>−${money(b.discount)}</dd></div>` : ''}
           ${S.type === 'Delivery' ? '<div><dt>Delivery</dt><dd>Free</dd></div>' : ''}
-          <div><dt>Sales tax (6.75%)</dt><dd>${money(b.tax)}</dd></div>
+          ${Region.get().taxRate ? `<div><dt>${Region.get().taxLabel}</dt><dd${Region.get().taxIncluded ? ' class="muted"' : ''}>${money(b.tax)}</dd></div>` : `<div><dt>Tax</dt><dd class="muted">Included</dd></div>`}
           <div class="grand"><dt>Total</dt><dd>${money(b.total)}</dd></div>
         </dl>
         <p class="points-note">You'll earn <strong>${b.points} Crust Club points</strong> with this order.</p>
@@ -105,6 +110,7 @@ function render() {
 function check() {
   if (!Auth.user()) return 'Please sign in or create an account first.';
   if (S.type === 'Delivery' && S.address.trim().length < 5) return 'Please enter your delivery address.';
+  if (S.type === 'Delivery' && !/^[+\d(][\d\s()-]{6,}$/.test(S.phone.trim())) return `Please enter a phone number like ${Region.get().phoneExample}.`;
   if (S.type !== 'Dine-in' && !S.time) return S.type === 'Delivery' ? 'Please choose a delivery time.' : 'Please choose a pickup time.';
   if (S.type === 'Dine-in' && !S.table) return 'Please choose your table.';
   return '';
@@ -120,6 +126,8 @@ async function place() {
       table: S.type === 'Dine-in' ? S.table : null,
       pickupTime: S.type === 'Dine-in' ? null : S.time,
       deliveryAddress: S.type === 'Delivery' ? S.address.trim() : null,
+      contactPhone: S.type === 'Delivery' ? S.phone.trim() : null,
+      paymentMethod: 'Cash',
       promoCode: S.promo.trim() || null,
     } });
     Cart.clear();
@@ -141,7 +149,7 @@ document.addEventListener('click', (e) => {
   else if (t.id === 'place') { Auth.user() ? place() : ($('#a-email')?.focus(), S.error = 'Please sign in or create an account first.', render()); }
   else if (t.id === 'switch') { e.preventDefault(); Auth.clear(); renderHeaderName(); render(); }
 });
-document.addEventListener('input', (e) => { if (e.target.id === 'addr') S.address = e.target.value; });
+document.addEventListener('input', (e) => { if (e.target.id === 'addr') S.address = e.target.value; if (e.target.id === 'phone') S.phone = e.target.value; });
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (e.target.id === 'promo-form') {
