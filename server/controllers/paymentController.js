@@ -71,7 +71,7 @@ async function paymentReturn(req, res) {
   } catch (error) {
     ok = false;
   }
-  res.redirect(`${SITE_URL}/track.html?payment=${ok ? 'success' : 'failed'}`);
+  res.redirect(`${SITE_URL}/track.html?id=${encodeURIComponent(data.order || '')}&payment=${ok ? 'success' : 'failed'}`);
 }
 
 // The customer pressed Cancel on Safepay's page
@@ -83,7 +83,7 @@ async function paymentCancel(req, res) {
   } catch (error) {
     // nothing to do; the customer still goes back to the site
   }
-  res.redirect(`${SITE_URL}/track.html?payment=cancelled`);
+  res.redirect(`${SITE_URL}/track.html?id=${encodeURIComponent(req.query.order || '')}&payment=cancelled`);
 }
 
 module.exports = { startCheckout, paymentReturn, paymentCancel };
