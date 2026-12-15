@@ -216,7 +216,9 @@ export default function OrderTrackingScreen({ route, navigation }) {
                 <Text style={styles.orderMeta}>To: {order.deliveryAddress}</Text>
               ) : null}
               <Text style={styles.orderMeta}>
-                {order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
+                {order.paymentMethod === 'Online'
+                  ? `Online · ${order.paymentStatus === 'Paid' ? 'Paid' : order.paymentStatus === 'Failed' ? 'Payment failed' : 'Awaiting payment'}`
+                  : order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
               </Text>
             </View>
             <OrderStatusBadge status={status} />

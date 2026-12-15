@@ -48,6 +48,7 @@ export function toAppOrder(o) {
     deliveryAddress: o.deliveryAddress ?? null,
     contactPhone: o.contactPhone ?? null,
     paymentMethod: o.paymentMethod ?? 'Cash',
+    paymentStatus: o.paymentStatus ?? 'Unpaid', // A3: Paid / Unpaid / Failed (online orders)
     region: o.region ?? 'US', // A3: shows the bill in the currency it was paid in
     taxIncluded: o.taxIncluded ?? false,
     status: o.status,

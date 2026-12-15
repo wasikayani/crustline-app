@@ -28,8 +28,10 @@ import {
   ActivityIndicator,
   StyleSheet,
   TextInput,
+  Linking,
 } from 'react-native';
 import SmartImage from '../components/SmartImage';
+import { request } from '../api/client';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import SuccessModal, { SUCCESS_DURATION } from '../components/SuccessModal';
@@ -81,6 +83,8 @@ export default function OrderSummaryScreen({ navigation }) {
   const [checkoutError, setCheckoutError] = useState(null);
   const [placedOrder, setPlacedOrder] = useState(null); // { id, code } after the server saved it
   const [isPlacing, setIsPlacing] = useState(false);
+  const [payMethod, setPayMethod] = useState('Cash'); // A3: 'Cash' or 'Online' (Safepay, Pakistan only)
+  const canPayOnline = region.code === 'PK';
   const placedOrderId = placedOrder?.id ?? null;
   const [pickupTimes] = useState(() => getPickupTimes()); // calculated once per visit
 
@@ -124,9 +128,14 @@ export default function OrderSummaryScreen({ navigation }) {
         pickupTime: orderType !== ORDER_TYPES.DINE_IN ? pickupTime : null,
         deliveryAddress: orderType === ORDER_TYPES.DELIVERY ? address.trim() : null,
         contactPhone: orderType === ORDER_TYPES.DELIVERY ? phone : null,
-        paymentMethod: 'Cash',
+        paymentMethod: canPayOnline ? payMethod : 'Cash',
         promoCode,
       });
+      // A3: online payment -> ask the server for a Safepay checkout link and open it
+      if (canPayOnline && payMethod === 'Online') {
+        const { url } = await request('/api/payments/checkout', { method: 'POST', body: { orderId: order.id } });
+        await Linking.openURL(url);
+      }
       setPlacedOrder({ id: order.id, code: order.code }); // shows the success popup
     } catch (err) {
       setCheckoutError(err.message); // e.g. "Table 3 is in use" or "Classic Fries is not available"
@@ -344,19 +353,46 @@ export default function OrderSummaryScreen({ navigation }) {
         {/* A3: payment method */}
         <Text style={styles.sectionTitle}>Payment</Text>
         <View style={styles.card}>
-          <View style={styles.payRow}>
-            <Ionicons name="radio-button-on" size={20} color={colors.primaryText} />
+          <TouchableOpacity
+            style={styles.payRow}
+            onPress={() => setPayMethod('Cash')}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: payMethod === 'Cash' || !canPayOnline }}
+          >
+            <Ionicons
+              name={payMethod === 'Cash' || !canPayOnline ? 'radio-button-on' : 'radio-button-off'}
+              size={20}
+              color={colors.primaryText}
+            />
             <Ionicons name="cash-outline" size={20} color={colors.text} />
             <Text style={styles.payLabel}>
               {orderType === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
             </Text>
-          </View>
-          <View style={[styles.payRow, styles.payDisabled]} accessibilityState={{ disabled: true }}>
-            <Ionicons name="radio-button-off" size={20} color={colors.textMuted} />
-            <Ionicons name="card-outline" size={20} color={colors.textMuted} />
-            <Text style={[styles.payLabel, { color: colors.textMuted }]}>Card / online payment</Text>
-            <Text style={styles.soonTag}>Coming soon</Text>
-          </View>
+          </TouchableOpacity>
+          {canPayOnline ? (
+            <TouchableOpacity
+              style={styles.payRow}
+              onPress={() => setPayMethod('Online')}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: payMethod === 'Online' }}
+            >
+              <Ionicons
+                name={payMethod === 'Online' ? 'radio-button-on' : 'radio-button-off'}
+                size={20}
+                color={colors.primaryText}
+              />
+              <Ionicons name="card-outline" size={20} color={colors.text} />
+              <Text style={styles.payLabel}>Pay online (card / wallet)</Text>
+              <Text style={styles.soonTag}>Safepay test</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.payRow, styles.payDisabled]} accessibilityState={{ disabled: true }}>
+              <Ionicons name="radio-button-off" size={20} color={colors.textMuted} />
+              <Ionicons name="card-outline" size={20} color={colors.textMuted} />
+              <Text style={[styles.payLabel, { color: colors.textMuted }]}>Card / online payment</Text>
+              <Text style={styles.soonTag}>Coming soon</Text>
+            </View>
+          )}
         </View>
 
         {/* Bill */}

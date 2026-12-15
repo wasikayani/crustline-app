@@ -134,9 +134,9 @@ export default function OrdersPanel() {
               <View style={styles.addressRow}>
                 <Ionicons name="cash-outline" size={15} color={colors.primaryText} />
                 <Text style={styles.addressText}>
-                  {order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'}
-                  {' · '}
-                  {formatMoney(order.total, order.region)} to collect
+                  {order.paymentMethod === 'Online'
+                    ? `Paid online: ${order.paymentStatus === 'Paid' ? 'yes' : order.paymentStatus === 'Failed' ? 'failed' : 'waiting'} · ${formatMoney(order.total, order.region)}`
+                    : `${order.type === ORDER_TYPES.DELIVERY ? 'Cash on delivery' : 'Pay at the counter'} · ${formatMoney(order.total, order.region)} to collect`}
                 </Text>
               </View>
 
