@@ -122,8 +122,10 @@ async function createOrder(req, res) {
     if (type === 'Delivery' && req.get('X-Region') && !/^[+\d(][\d\s()-]{6,}$/.test(phone)) {
       return res.status(400).json({ message: 'Please enter a phone number for the driver' });
     }
-    if (req.body.paymentMethod && req.body.paymentMethod !== 'Cash') {
-      return res.status(400).json({ message: 'Online payment is coming soon. Please pay with cash.' });
+    // A3: online payment (Safepay) works for Pakistan orders; the US and UK stay cash for now
+    const paymentMethod = req.body.paymentMethod === 'Online' ? 'Online' : 'Cash';
+    if (paymentMethod === 'Online' && region.code !== 'PK') {
+      return res.status(400).json({ message: 'Online payment is available for Pakistan orders only for now.' });
     }
 
     // Bill, same order as the app: subtotal -> discount -> tax on the amount after discount.
@@ -157,7 +159,7 @@ async function createOrder(req, res) {
       pickupTime: type === 'Dine-in' ? null : pickupTime,
       deliveryAddress: type === 'Delivery' ? address : null,
       contactPhone: phone || null,
-      paymentMethod: 'Cash',
+      paymentMethod,
       status: 'Pending',
       history: [{ status: 'Pending', at: new Date() }],
     });

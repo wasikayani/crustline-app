@@ -26,6 +26,7 @@ const PORT = process.env.PORT || 5055; // A3: different from A2 (5000)
 // ---------- Middleware (runs before every route) ----------
 app.use(cors()); // allow the Expo app (other origin) to call this API
 app.use(express.json()); // read JSON request bodies into req.body
+app.use(express.urlencoded({ extended: true })); // Safepay sends its return as a form post
 
 // ---------- Routes ----------
 // Health check: quick way to see if the server is running and reachable
@@ -48,6 +49,7 @@ app.use('/api/menu', require('./routes/menuRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/reservations', require('./routes/reservationRoutes'));
 app.use('/api/tables', require('./routes/tableRoutes'));
+app.use('/api/payments', require('./routes/paymentRoutes'));
 
 // ---------- 404: any URL that did not match a route above ----------
 app.use((req, res) => {

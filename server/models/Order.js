@@ -49,8 +49,10 @@ const orderSchema = new mongoose.Schema(
     pickupTime: { type: String, default: null }, // Pickup / Delivery time
     deliveryAddress: { type: String, default: null, maxlength: 200 }, // Delivery only (A3)
     contactPhone: { type: String, default: null, maxlength: 30 }, // so the shop or driver can call
-    // A3: cash on delivery / at the counter for now; online payment is "coming soon"
-    paymentMethod: { type: String, enum: ['Cash'], default: 'Cash' },
+    // A3: cash on delivery / at the counter, or online with Safepay (Pakistan orders)
+    paymentMethod: { type: String, enum: ['Cash', 'Online'], default: 'Cash' },
+    paymentStatus: { type: String, enum: ['Unpaid', 'Paid', 'Failed'], default: 'Unpaid' },
+    paymentTracker: { type: String, default: null }, // Safepay token for this order
     status: {
       type: String,
       enum: ['Pending', 'Preparing', 'Ready', 'Served', 'Cancelled'],
