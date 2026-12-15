@@ -228,6 +228,13 @@ async function updateOrderStatus(req, res) {
         .json({ message: `Status can only move forward (it is ${order.status} now)` });
     }
 
+    // A3: an online order goes to the kitchen only after Safepay has confirmed the payment
+    if (status !== 'Cancelled' && order.paymentMethod === 'Online' && order.paymentStatus !== 'Paid') {
+      return res
+        .status(400)
+        .json({ message: 'Waiting for the online payment. Start this order once it shows Paid.' });
+    }
+
     order.status = status;
     order.history.push({ status, at: new Date() });
     await order.save();

@@ -182,8 +182,14 @@ export default function OrderTrackingScreen({ route, navigation }) {
           >
             <Ionicons name={meta.icon} size={40} color={colors.white} />
           </Animated.View>
-          <Text style={styles.heroTitle}>{meta.title}</Text>
-          <Text style={styles.heroSub}>{status === 'Ready' ? readyText : meta.sub}</Text>
+          <Text style={styles.heroTitle}>{needsPayment ? 'Waiting for payment' : meta.title}</Text>
+          <Text style={styles.heroSub}>
+            {needsPayment
+              ? 'Your order goes to the kitchen as soon as Safepay confirms your payment.'
+              : status === 'Ready'
+                ? readyText
+                : meta.sub}
+          </Text>
 
           <View style={styles.timerRow}>
             <View style={styles.timerBox}>

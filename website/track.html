@@ -53,7 +53,7 @@ function readyText(o) {
 function render(o) {
   const at = (s) => (o.history.find((h) => h.status === s) || {}).at;
   const idx = STEPS.indexOf(o.status);
-  const [title, subRaw] = HEAD[o.status] || [o.status, ''];
+  const [title, subRaw] = needsPayment(o) ? ['Waiting for payment', 'Your order goes to the kitchen as soon as Safepay confirms your payment.'] : HEAD[o.status] || [o.status, ''];
   const sub = o.status === 'Ready' ? readyText(o) : subRaw;
   const where = o.type === 'Delivery' ? `Delivery · ${o.pickupTime || 'ASAP'}` : o.type === 'Dine-in' ? `Dine-in · Table ${o.table?.number ?? ''}` : `Pickup · ${o.pickupTime || ''}`;
   const labels = { Pending: 'Order received', Preparing: 'Preparing', Ready: o.type === 'Delivery' ? 'Out for delivery' : 'Ready', Served: o.type === 'Delivery' ? 'Delivered' : 'Served' };
