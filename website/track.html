@@ -25,8 +25,8 @@ const id = new URLSearchParams(location.search).get('id');
 // online payment result (Safepay sends the customer back here)
 const PAYMENT_NOTES = {
   success: ['alert-success', 'Payment successful. Thank you! Your order is paid.'],
-  failed: ['alert-error', 'Payment did not go through. You can pay at the counter or try again.'],
-  cancelled: ['alert-error', 'Payment cancelled. Your order is saved; you can pay at the counter.'],
+  failed: ['alert-error', 'Your payment was not successful. Please pay online again or choose cash below.'],
+  cancelled: ['alert-error', 'Payment cancelled. Your order is saved; pay online again or choose cash below.'],
 };
 const payNote = PAYMENT_NOTES[new URLSearchParams(location.search).get('payment')];
 if (payNote) document.getElementById('payment-note').innerHTML = `<p class="alert ${payNote[0]}" style="margin:0 0 24px;${payNote[0] === 'alert-success' ? 'background:#DCFCE7;color:#14532D' : ''}">${payNote[1]}</p>`;
@@ -34,6 +34,7 @@ function payText(o) {
   if (o.paymentMethod === 'Online') return o.paymentStatus === 'Paid' ? 'Paid online' : o.paymentStatus === 'Failed' ? 'Online · not paid' : 'Online · awaiting payment';
   return o.type === 'Delivery' ? 'Cash on delivery' : 'Pay at the counter';
 }
+const needsPayment = (o) => o.paymentMethod === 'Online' && o.paymentStatus !== 'Paid' && o.status !== 'Cancelled';
 const HEAD = {
   Pending: ['Order received', 'Waiting for the kitchen to start.'],
   Preparing: ['Your pizza is in the oven', 'Our kitchen is making your order now.'],
@@ -66,7 +67,10 @@ function render(o) {
       <ol class="timeline">${STEPS.map((s, i) => `<li class="${i < idx || o.status === 'Served' ? 'done' : i === idx ? 'now' : ''}">
         <div class="rail"><span class="dot">${i < idx || o.status === 'Served' ? '✓' : i === idx ? '•' : ''}</span><span class="stem"></span></div>
         <div class="txt"><strong>${labels[s]}</strong><span>${at(s) ? timeOf(at(s)) : 'Waiting'}</span></div></li>`).join('')}</ol>`}
-      ${o.status === 'Pending' ? '<button class="btn btn-outline" id="cancel">Cancel order</button>' : ''}
+      ${needsPayment(o) ? `<div class="alert alert-error" style="margin:24px 0 0"><strong>${o.paymentStatus === 'Failed' ? 'Your payment was not successful.' : 'We have not received your payment yet.'}</strong>
+        <div style="margin-top:6px">Pay online again, or pay cash ${o.type === 'Delivery' ? 'on delivery' : 'at the counter'} instead.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" id="pay-again">Pay online</button><button class="btn btn-outline" id="pay-cash">Pay cash instead</button></div></div>` : ''}
+      ${o.status === 'Pending' ? '<button class="btn btn-outline" id="cancel" style="margin-top:18px">Cancel order</button>' : ''}
       <p class="muted" style="font-size:13px;margin:18px 0 0">Updates by itself every 10 seconds.</p>
     </section>
     <aside style="flex:1 1 300px;min-width:0;display:grid;gap:18px">
@@ -83,6 +87,19 @@ function render(o) {
       <a class="btn btn-outline" href="tel:+13305550148">Need help? Call ${SHOP.phone}</a>
     </aside>
   </div>`;
+  const again = $('#pay-again');
+  if (again) again.onclick = async () => {
+    again.disabled = true;
+    try { const { url } = await api('/api/payments/checkout', { method: 'POST', auth: true, body: { orderId: o._id } }); location.href = url; }
+    catch (err) { again.disabled = false; toast(err.message, 4000); }
+  };
+  const cash = $('#pay-cash');
+  if (cash) cash.onclick = async () => {
+    cash.disabled = true;
+    try { await api(`/api/payments/cash/${o._id}`, { method: 'POST', auth: true }); document.getElementById('payment-note').innerHTML = ''; toast('You will pay cash'); }
+    catch (err) { toast(err.message, 4000); }
+    load();
+  };
   const c = $('#cancel');
   if (c) c.onclick = async () => {
     if (!confirm('Cancel this order? The kitchen will stop preparing it.')) return;

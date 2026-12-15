@@ -136,7 +136,7 @@ export default function OrderSummaryScreen({ navigation }) {
         const { url } = await request('/api/payments/checkout', { method: 'POST', body: { orderId: order.id } });
         await Linking.openURL(url);
       }
-      setPlacedOrder({ id: order.id, code: order.code }); // shows the success popup
+      setPlacedOrder({ id: order.id, code: order.code, online: canPayOnline && payMethod === 'Online' }); // shows the success popup
     } catch (err) {
       setCheckoutError(err.message); // e.g. "Table 3 is in use" or "Classic Fries is not available"
       refetchTables({ silent: true }); // refresh the "In use" labels
@@ -447,8 +447,12 @@ export default function OrderSummaryScreen({ navigation }) {
       <SuccessModal
         visible={Boolean(placedOrderId)}
         icon="receipt"
-        title="Order placed!"
-        message={`Order ${placedOrder?.code ?? ''} was sent to the kitchen.`}
+        title={placedOrder?.online ? 'Finish your payment' : 'Order placed!'}
+        message={
+          placedOrder?.online
+            ? `Order ${placedOrder?.code ?? ''} is confirmed once Safepay receives your payment.`
+            : `Order ${placedOrder?.code ?? ''} was sent to the kitchen.`
+        }
       />
     </View>
   );

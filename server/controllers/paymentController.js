@@ -6,15 +6,16 @@
 //   ALL  /api/payments/cancel     Safepay sends the customer back here if they cancel
 //
 //   GET  /api/payments/status/:id refresh one order's payment status from Safepay (protect)
+//   POST /api/payments/cash/:id   customer gives up on paying online and pays cash instead (protect)
 //
 // Flow: app/website places the order (paymentMethod 'Online') -> asks for a checkout link ->
 // customer pays on Safepay's page -> Safepay sends them back to /return with the tracker ->
-// we ask Safepay (with our secret key) whether that tracker was paid and mark the order Paid.
+// we ask Safepay whether that tracker was paid (to our account, for the right amount) and mark the order Paid.
 // The app does not come back through /return, so order lists also ask Safepay (syncPayments).
 
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
-const { getSafepay, trackerState } = require('../config/safepay');
+const { getSafepay, trackerInfo } = require('../config/safepay');
 
 const API_URL = process.env.API_URL || 'https://crustline-api.onrender.com';
 const SITE_URL = process.env.SITE_URL || 'https://teeztech.com/crustline';
@@ -53,10 +54,16 @@ async function startCheckout(req, res) {
   }
 }
 
-// Is this order paid on Safepay? Checks the tracker with Safepay itself, so a fake link cannot mark it paid.
+// Is this order paid on Safepay? Asks Safepay itself, so a fake link cannot mark it paid.
+// The payment must be finished, made to our Safepay account, and for the order's total.
 async function confirmPaid(order) {
   if (!order || !order.paymentTracker) return false;
-  return (await trackerState(order.paymentTracker)) === 'TRACKER_ENDED';
+  const info = await trackerInfo(order.paymentTracker);
+  return (
+    info.state === 'TRACKER_ENDED' &&
+    info.client === process.env.SAFEPAY_API_KEY &&
+    Math.abs(Number(info.amount) - Number(order.total)) < 0.01
+  );
 }
 
 // Update Online orders that are still waiting (used by the order lists). Never throws.
@@ -97,26 +104,59 @@ async function paymentReturn(req, res) {
   res.redirect(`${SITE_URL}/track.html?id=${encodeURIComponent(data.order || '')}&payment=${ok ? 'success' : 'failed'}`);
 }
 
-// GET /api/payments/status/:id   the order owner or a manager refreshes the payment status
+// The order owner (or a manager) may look at it
+async function findOwnOrder(req, res) {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ message: 'Invalid order id' });
+    return null;
+  }
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    res.status(404).json({ message: 'Order not found' });
+    return null;
+  }
+  if (String(order.user) !== String(req.user._id) && req.user.role !== 'manager') {
+    res.status(403).json({ message: 'Not your order' });
+    return null;
+  }
+  return order;
+}
+
+// GET /api/payments/status/:id   refresh the payment status from Safepay
 async function paymentStatus(req, res) {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'Invalid order id' });
-    const order = await Order.findById(req.params.id);
-    if (!order) return res.status(404).json({ message: 'Order not found' });
-    if (String(order.user) !== String(req.user._id) && req.user.role !== 'manager') {
-      return res.status(403).json({ message: 'Not your order' });
+    const order = await findOwnOrder(req, res);
+    if (!order) return;
+    if (order.paymentMethod === 'Online' && order.paymentStatus !== 'Paid' && (await confirmPaid(order))) {
+      order.paymentStatus = 'Paid';
+      await order.save();
     }
-    let safepayState = null;
-    if (order.paymentMethod === 'Online' && order.paymentTracker) {
-      safepayState = await trackerState(order.paymentTracker);
-      if (safepayState === 'TRACKER_ENDED' && order.paymentStatus !== 'Paid') {
-        order.paymentStatus = 'Paid';
-        await order.save();
-      }
-    }
-    res.status(200).json({ paymentStatus: order.paymentStatus, safepayState });
+    res.status(200).json({ paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus });
   } catch (error) {
     res.status(500).json({ message: 'Could not check the payment', error: error.message });
+  }
+}
+
+// POST /api/payments/cash/:id   online payment did not go through -> pay cash on delivery / at the counter
+async function switchToCash(req, res) {
+  try {
+    const order = await findOwnOrder(req, res);
+    if (!order) return;
+    if (order.paymentMethod !== 'Online') return res.status(400).json({ message: 'This order is already paid in cash' });
+    if (order.status === 'Cancelled') return res.status(400).json({ message: 'This order was cancelled' });
+    // last check, so a payment that just went through is not lost
+    if (order.paymentStatus === 'Paid' || (await confirmPaid(order).catch(() => false))) {
+      order.paymentStatus = 'Paid';
+      await order.save();
+      return res.status(400).json({ message: 'This order is already paid online' });
+    }
+    order.paymentMethod = 'Cash';
+    order.paymentStatus = 'Unpaid';
+    order.paymentTracker = null;
+    await order.save();
+    res.status(200).json({ paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus });
+  } catch (error) {
+    res.status(500).json({ message: 'Could not change the payment', error: error.message });
   }
 }
 
@@ -132,4 +172,4 @@ async function paymentCancel(req, res) {
   res.redirect(`${SITE_URL}/track.html?id=${encodeURIComponent(req.query.order || '')}&payment=cancelled`);
 }
 
-module.exports = { startCheckout, paymentReturn, paymentCancel, paymentStatus, syncPayments };
+module.exports = { startCheckout, paymentReturn, paymentCancel, paymentStatus, switchToCash, syncPayments };

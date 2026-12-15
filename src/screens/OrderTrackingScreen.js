@@ -18,7 +18,7 @@
 //    and repeated requests (WebSockets / push would be "real time").
 
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Animated, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Animated, StyleSheet, Linking, AppState, ActivityIndicator } from 'react-native';
 import SmartImage from '../components/SmartImage';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,6 +29,7 @@ import { ORDER_STATUSES, ORDER_TYPES, isFinalStatus, statusIndex } from '../redu
 import { radius, spacing } from '../theme/colors';
 
 const POLL_MS = 10000; // ask the server every 10 seconds
+import { request } from '../api/client';
 import { formatMoney } from '../config/regions'; // A3: money in the chosen country's currency
 const pad = (n) => String(n).padStart(2, '0');
 const formatTime = (ms, withSeconds = false) => {
@@ -62,6 +63,43 @@ export default function OrderTrackingScreen({ route, navigation }) {
 
     return () => clearInterval(intervalId); // cleanup
   }, [isActive, refetch]);
+
+  // A3: online payment. Coming back from Safepay's page -> check the payment at once.
+  const [payBusy, setPayBusy] = useState(false);
+  const needsPayment =
+    Boolean(order) && order.paymentMethod === 'Online' && order.paymentStatus !== 'Paid' && status !== 'Cancelled';
+  useEffect(() => {
+    if (!needsPayment) return undefined;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refetch({ silent: true });
+    });
+    return () => sub.remove();
+  }, [needsPayment, refetch]);
+
+  const payAgain = async () => {
+    setPayBusy(true);
+    try {
+      const { url } = await request('/api/payments/checkout', { method: 'POST', body: { orderId } });
+      await Linking.openURL(url);
+    } catch (err) {
+      Alert.alert('Could not open the payment', err.message);
+    } finally {
+      setPayBusy(false);
+    }
+  };
+
+  const payCash = async () => {
+    setPayBusy(true);
+    try {
+      await request(`/api/payments/cash/${orderId}`, { method: 'POST' });
+      await refetch({ silent: true });
+    } catch (err) {
+      await refetch({ silent: true });
+      Alert.alert('Could not change the payment', err.message);
+    } finally {
+      setPayBusy(false);
+    }
+  };
 
   // Smoothly animated progress bar (0 -> 1 across the 4 steps)
   const [progress] = useState(() => new Animated.Value(0));
@@ -199,6 +237,33 @@ export default function OrderTrackingScreen({ route, navigation }) {
                 );
               })}
             </View>
+          </View>
+        )}
+
+        {/* A3: online payment not received yet -> pay again or pay cash */}
+        {needsPayment && (
+          <View style={[styles.card, styles.payCard]}>
+            <View style={styles.payHead}>
+              <Ionicons name="alert-circle" size={22} color={colors.error} />
+              <Text style={styles.payTitle}>
+                {order.paymentStatus === 'Failed' ? 'Your payment was not successful' : 'We have not received your payment'}
+              </Text>
+            </View>
+            <Text style={styles.payText}>
+              {`Pay online again, or pay cash ${order.type === ORDER_TYPES.DELIVERY ? 'on delivery' : 'at the counter'} instead.`}
+            </Text>
+            {payBusy ? (
+              <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} />
+            ) : (
+              <View style={styles.payButtons}>
+                <TouchableOpacity style={[styles.primaryButton, { flex: 1 }]} onPress={payAgain} accessibilityRole="button">
+                  <Text style={styles.primaryButtonText}>Pay online</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.cashButton, { flex: 1 }]} onPress={payCash} accessibilityRole="button">
+                  <Text style={styles.cashText}>Pay cash instead</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         )}
 
@@ -370,6 +435,20 @@ const createStyles = (colors) =>
       borderColor: colors.error,
     },
     cancelText: { color: colors.error, fontWeight: '800', fontSize: 15 },
+    payCard: { backgroundColor: colors.errorSoft, borderColor: colors.error, borderWidth: 1 },
+    payHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    payTitle: { flex: 1, fontSize: 15.5, fontWeight: '800', color: colors.text },
+    payText: { fontSize: 13.5, color: colors.textMuted, marginTop: 6 },
+    payButtons: { flexDirection: 'row', gap: 10, marginTop: 14 },
+    cashButton: {
+      alignItems: 'center',
+      paddingVertical: 15,
+      borderRadius: radius.pill,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      backgroundColor: colors.card,
+    },
+    cashText: { color: colors.primaryText, fontWeight: '800', fontSize: 15.5 },
     primaryButton: {
       alignItems: 'center',
       paddingVertical: 15,
