@@ -24,4 +24,24 @@ function getSafepay() {
   return client;
 }
 
-module.exports = { getSafepay };
+const SAFEPAY_HOST =
+  (process.env.SAFEPAY_ENV || 'sandbox') === 'production' ? 'https://api.getsafepay.com' : 'https://sandbox.api.getsafepay.com';
+
+// Ask Safepay how a payment (tracker) stands. Returns the tracker state, e.g. 'TRACKER_ENDED' when paid.
+async function trackerState(tracker) {
+  const keys = [process.env.SAFEPAY_SECRET_KEY, process.env.SAFEPAY_API_KEY].filter(Boolean);
+  let last = null;
+  for (const key of keys) {
+    const res = await fetch(`${SAFEPAY_HOST}/reporter/api/v1/payments/${encodeURIComponent(tracker)}`, {
+      headers: { 'X-SFPY-MERCHANT-SECRET': key },
+    });
+    const body = await res.json().catch(() => ({}));
+    const d = body.data || body;
+    const state = (d.tracker && d.tracker.state) || d.state || null;
+    if (res.ok && state) return state;
+    last = `HTTP ${res.status}`;
+  }
+  throw new Error(`Safepay status check failed (${last})`);
+}
+
+module.exports = { getSafepay, trackerState };

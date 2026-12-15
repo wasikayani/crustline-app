@@ -12,6 +12,7 @@ const Order = require('../models/Order');
 const MenuItem = require('../models/MenuItem');
 const Table = require('../models/Table');
 const User = require('../models/User');
+const { syncPayments } = require('./paymentController');
 
 const { REGIONS, regionFrom, roundMoney, priceFor } = require('../config/regions');
 
@@ -177,6 +178,7 @@ async function createOrder(req, res) {
 async function getMyOrders(req, res) {
   try {
     const orders = await withDetails(Order.find({ user: req.user._id }).sort({ createdAt: -1 }));
+    await syncPayments(orders); // A3: pick up online payments made on Safepay's page
     res.status(200).json(orders);
   } catch (error) {
     res.status(500).json({ message: 'Could not load your orders', error: error.message });
@@ -192,6 +194,7 @@ async function getAllOrders(req, res) {
     if (region.code === 'US') filter.region = { $in: ['US', null] };
     else filter.region = region.code;
     const orders = await withDetails(Order.find(filter).sort({ createdAt: -1 }));
+    await syncPayments(orders);
     res.status(200).json(orders);
   } catch (error) {
     res.status(500).json({ message: 'Could not load orders', error: error.message });
