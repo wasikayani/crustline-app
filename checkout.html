@@ -22,7 +22,7 @@
 <script src="assets/js/app.js?v=3"></script>
 <script>
 renderChrome('checkout');
-const S = { type: 'Pickup', time: null, table: null, address: '', phone: '', promo: '', tables: [], error: '', placing: false, authTab: 'login' };
+const S = { type: 'Pickup', time: null, table: null, address: '', phone: '', promo: '', tables: [], error: '', placing: false, authTab: 'login', pay: 'Cash' };
 const pad = (n) => String(n).padStart(2, '0');
 function times() {
   const base = new Date(); base.setSeconds(0, 0); base.setMinutes(Math.ceil(base.getMinutes() / 5) * 5);
@@ -72,8 +72,10 @@ function render() {
         <div class="chips">${S.tables.length ? S.tables.map((t) => `<button type="button" class="chip" aria-pressed="${S.table === t._id}" data-table="${t._id}" ${t.inUse ? 'disabled' : ''}>Table ${t.number} <small>· ${t.inUse ? 'in use' : t.seats + ' seats'}</small></button>`).join('') : '<span class="muted">Loading tables…</span>'}</div></fieldset>`}
       <fieldset><legend>Payment</legend>
         <div class="choice-grid" style="grid-template-columns:1fr 1fr">
-          <div class="choice" aria-pressed="true">${S.type === 'Delivery' ? 'Cash on delivery' : 'Pay at the counter'}<small>Selected</small></div>
-          <div class="choice" aria-disabled="true" style="opacity:.6;cursor:not-allowed">Card / online<small>Coming soon</small></div>
+          <button type="button" class="choice" data-pay="Cash" aria-pressed="${S.pay === 'Cash' || Region.get().code !== 'PK'}">${S.type === 'Delivery' ? 'Cash on delivery' : 'Pay at the counter'}<small>${S.pay === 'Cash' || Region.get().code !== 'PK' ? 'Selected' : 'Pay when you get it'}</small></button>
+          ${Region.get().code === 'PK'
+            ? `<button type="button" class="choice" data-pay="Online" aria-pressed="${S.pay === 'Online'}">Pay online<small>Card or wallet · Safepay test</small></button>`
+            : '<div class="choice" aria-disabled="true" style="opacity:.6;cursor:not-allowed">Card / online<small>Coming soon</small></div>'}
         </div>
       </fieldset>
     </div>
@@ -127,10 +129,16 @@ async function place() {
       pickupTime: S.type === 'Dine-in' ? null : S.time,
       deliveryAddress: S.type === 'Delivery' ? S.address.trim() : null,
       contactPhone: S.type === 'Delivery' ? S.phone.trim() : null,
-      paymentMethod: 'Cash',
+      paymentMethod: Region.get().code === 'PK' ? S.pay : 'Cash',
       promoCode: S.promo.trim() || null,
     } });
     Cart.clear();
+    // online payment: the server gives us a Safepay checkout link
+    if (Region.get().code === 'PK' && S.pay === 'Online') {
+      const { url } = await api('/api/payments/checkout', { method: 'POST', auth: true, body: { orderId: order._id } });
+      location.href = url;
+      return;
+    }
     location.href = 'track.html?id=' + encodeURIComponent(order._id);
   } catch (err) {
     S.placing = false; S.error = err.message; render();
@@ -140,7 +148,8 @@ async function place() {
 document.addEventListener('click', (e) => {
   const t = e.target;
   const pick = (attr) => t.closest(`[${attr}]`)?.getAttribute(attr);
-  if (pick('data-type')) { S.type = pick('data-type'); S.error = ''; if (S.type === 'Dine-in' && !S.tables.length) loadTables(); render(); }
+  if (pick('data-pay')) { S.pay = pick('data-pay'); render(); }
+  else if (pick('data-type')) { S.type = pick('data-type'); S.error = ''; if (S.type === 'Dine-in' && !S.tables.length) loadTables(); render(); }
   else if (pick('data-time')) { S.time = pick('data-time'); S.error = ''; render(); }
   else if (pick('data-table')) { S.table = pick('data-table'); S.error = ''; render(); }
   else if (pick('data-inc')) Cart.change(pick('data-inc'), 1);
